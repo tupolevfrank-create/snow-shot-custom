@@ -72,6 +72,10 @@ include(ProjectWarnings)
 include(SnowWorkspace)
 include(SnowQt)
 include(RustStaticLibrary)
+if(DEFINED ENV{SNOW_RUST_CARGO_TARGET_DIR} AND NOT "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" STREQUAL "")
+    set(SNOW_RUST_CARGO_TARGET_DIR "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" CACHE PATH
+        "Cargo target directory for the active CMake build tree." FORCE)
+endif()
 
 option(SNOW_APPS_BUILD_ANT_DESIGN_QT "Build the Ant Design Qt libraries." ON)
 option(SNOW_APPS_BUILD_SNOW_IMAGE "Build the Snow Image library." ON)

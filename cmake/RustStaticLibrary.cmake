@@ -154,14 +154,12 @@ function(snow_add_rust_static_libraries batch_name)
 
     find_program(CARGO_EXECUTABLE NAMES cargo REQUIRED)
     snow_require_rust_version("${SNOW_RUST_MANIFEST_DIR}")
-    if(NOT DEFINED SNOW_RUST_CARGO_TARGET_DIR OR SNOW_RUST_CARGO_TARGET_DIR STREQUAL "")
-        if(DEFINED ENV{SNOW_RUST_CARGO_TARGET_DIR} AND NOT "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" STREQUAL "")
-            set(SNOW_RUST_CARGO_TARGET_DIR "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" CACHE PATH
-                "Cargo target directory for the active CMake build tree.")
-        else()
-            set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
-                "Cargo target directory for the active CMake build tree.")
-        endif()
+    if(DEFINED ENV{SNOW_RUST_CARGO_TARGET_DIR} AND NOT "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" STREQUAL "")
+        set(SNOW_RUST_CARGO_TARGET_DIR "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" CACHE PATH
+            "Cargo target directory for the active CMake build tree." FORCE)
+    elseif(NOT DEFINED SNOW_RUST_CARGO_TARGET_DIR OR SNOW_RUST_CARGO_TARGET_DIR STREQUAL "")
+        set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
+            "Cargo target directory for the active CMake build tree.")
     endif()
     if(NOT DEFINED SNOW_RUST_RELEASE_PROFILE OR SNOW_RUST_RELEASE_PROFILE STREQUAL "")
         set(SNOW_RUST_RELEASE_PROFILE "release" CACHE STRING
@@ -294,7 +292,7 @@ function(snow_add_rust_static_libraries batch_name)
         )
         if(_snow_rust_static_crt)
             list(INSERT _cargo_environment 0
-                "RUSTFLAGS=$ENV{RUSTFLAGS} -Dwarnings -C target-feature=+crt-static")
+                "RUSTFLAGS=$ENV{RUSTFLAGS} -Dwarnings -Adeprecated -C target-feature=+crt-static")
         endif()
     endif()
 
@@ -405,14 +403,12 @@ function(snow_add_rust_executable target_name)
         set(SNOW_RUST_OUTPUT_NAME "${SNOW_RUST_PACKAGE}")
     endif()
     find_program(CARGO_EXECUTABLE NAMES cargo REQUIRED)
-    if(NOT DEFINED SNOW_RUST_CARGO_TARGET_DIR OR SNOW_RUST_CARGO_TARGET_DIR STREQUAL "")
-        if(DEFINED ENV{SNOW_RUST_CARGO_TARGET_DIR} AND NOT "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" STREQUAL "")
-            set(SNOW_RUST_CARGO_TARGET_DIR "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" CACHE PATH
-                "Cargo target directory for the active CMake build tree.")
-        else()
-            set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
-                "Cargo target directory for the active CMake build tree.")
-        endif()
+    if(DEFINED ENV{SNOW_RUST_CARGO_TARGET_DIR} AND NOT "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" STREQUAL "")
+        set(SNOW_RUST_CARGO_TARGET_DIR "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" CACHE PATH
+            "Cargo target directory for the active CMake build tree." FORCE)
+    elseif(NOT DEFINED SNOW_RUST_CARGO_TARGET_DIR OR SNOW_RUST_CARGO_TARGET_DIR STREQUAL "")
+        set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
+            "Cargo target directory for the active CMake build tree.")
     endif()
     if(NOT DEFINED SNOW_RUST_RELEASE_PROFILE OR SNOW_RUST_RELEASE_PROFILE STREQUAL "")
         set(SNOW_RUST_RELEASE_PROFILE "release" CACHE STRING
@@ -538,10 +534,10 @@ function(snow_add_rust_executable target_name)
         )
         if(_snow_rust_static_crt)
             list(INSERT _cargo_environment 0
-                "RUSTFLAGS=$ENV{RUSTFLAGS} -Dwarnings -C target-feature=+crt-static${_rust_link_flags}")
+                "RUSTFLAGS=$ENV{RUSTFLAGS} -Dwarnings -Adeprecated -C target-feature=+crt-static${_rust_link_flags}")
         elseif(SNOW_RUST_REPRODUCIBLE OR SNOW_RUST_SIZE_OPTIMIZED)
             list(INSERT _cargo_environment 0
-                "RUSTFLAGS=$ENV{RUSTFLAGS} -Dwarnings${_rust_link_flags}")
+                "RUSTFLAGS=$ENV{RUSTFLAGS} -Dwarnings -Adeprecated${_rust_link_flags}")
         endif()
     endif()
     set(_cargo_feature_args)
