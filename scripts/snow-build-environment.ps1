@@ -471,7 +471,10 @@ function Resolve-SnowQtDir {
             $configurationTargets = Join-Path $resolved (
                 "..\Qt6Core\Qt6CoreTargets-{0}.cmake" -f $requiredConfiguration.ToLowerInvariant()
             )
-            if (-not (Test-Path -LiteralPath $configurationTargets -PathType Leaf)) { continue }
+            $relWithDebInfoTargets = Join-Path $resolved "..\Qt6Core\Qt6CoreTargets-relwithdebinfo.cmake"
+            $hasConfigTargets = (Test-Path -LiteralPath $configurationTargets -PathType Leaf) -or
+                ($requiredConfiguration -ceq "Release" -and (Test-Path -LiteralPath $relWithDebInfoTargets -PathType Leaf))
+            if (-not $hasConfigTargets) { continue }
         }
         if ($Preset -match '-performance$' -and
             -not (Test-SnowQtDevelopmentModules -Qt6Dir $resolved)) {

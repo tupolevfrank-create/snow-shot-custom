@@ -91,11 +91,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $qtRoot = "C:\Qt"
           $qtPrefix = "C:\Qt\6.12.0\msvc2022_64"
           $qtConfig = Join-Path $qtPrefix "lib\cmake\Qt6\Qt6Config.cmake"
           if (-not (Test-Path -LiteralPath $qtConfig)) {
-            New-Item -ItemType Directory -Path $qtRoot -Force | Out-Null
+            New-Item -ItemType Directory -Path $qtPrefix -Force | Out-Null
             $base = "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6120/qt6_6120_msvc2022_64"
             $ver = "6.12.0-0-202609280346"
             $suffix = "Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z"
@@ -112,12 +111,12 @@ jobs:
               Write-Host "Downloading $url"
               & curl.exe -fSL --retry 3 --retry-delay 5 -o $local $url
               if ($LASTEXITCODE -ne 0) { throw "Failed to download $url" }
-              & 7z x $local "-o$qtRoot" -y | Out-Null
+              & 7z x $local "-o$qtPrefix" -y | Out-Null
               if ($LASTEXITCODE -ne 0) { throw "Failed to extract $local" }
               Remove-Item -LiteralPath $local -Force -ErrorAction SilentlyContinue
             }
-            $found = Get-ChildItem -Path $qtRoot -Recurse -Filter "Qt6Config.cmake" -ErrorAction SilentlyContinue | Select-Object -First 1
-            if (-not $found) { throw "Qt6Config.cmake not found under $qtRoot after extraction" }
+            $found = Get-ChildItem -Path $qtPrefix -Recurse -Filter "Qt6Config.cmake" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $found) { throw "Qt6Config.cmake not found under $qtPrefix after extraction" }
             $qtPrefix = (Resolve-Path (Join-Path $found.DirectoryName "..\..\..")).Path
             $qtConfPath = Join-Path $qtPrefix "bin\qt.conf"
             Set-Content -LiteralPath $qtConfPath -Value "[Paths]`nPrefix=..`n" -Encoding Ascii
@@ -126,6 +125,9 @@ jobs:
           "QT_PREFIX=$qtPrefix" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "Qt6_DIR=$(Join-Path $qtPrefix 'lib\cmake\Qt6')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           (Join-Path $qtPrefix "bin") | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          if (Test-Path "C:\Program Files\LLVM\bin\libclang.dll") {
+            "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          }
 
       - name: Cache vcpkg & Cargo artifacts
         uses: actions/cache@v4
