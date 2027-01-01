@@ -85,7 +85,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: C:\Qt\6.12.0\msvc2022_64
-          key: qt-6.12.0-win64-msvc2022-64-direct-v1
+          key: qt-6.12.0-win64-msvc2022-64-direct-v2
 
       - name: Install Qt 6.12.0 (MSVC x64) directly from download.qt.io
         shell: pwsh
@@ -101,6 +101,7 @@ jobs:
             $archives = @(
               "qt.qt6.6120.win64_msvc2022_64/${ver}qtbase-$suffix",
               "qt.qt6.6120.win64_msvc2022_64/${ver}qtsvg-$suffix",
+              "qt.qt6.6120.win64_msvc2022_64/${ver}qtdeclarative-$suffix",
               "qt.qt6.6120.win64_msvc2022_64/${ver}qttools-$suffix",
               "qt.qt6.6120.win64_msvc2022_64/${ver}qttranslations-$suffix",
               "qt.qt6.6120.addons.qtimageformats.win64_msvc2022_64/${ver}qtimageformats-$suffix"
@@ -122,6 +123,12 @@ jobs:
             Set-Content -LiteralPath $qtConfPath -Value "[Paths]`nPrefix=..`n" -Encoding Ascii
           }
           Write-Host "Qt 6.12.0 ready at: $qtPrefix"
+          foreach ($t in @("moc.exe", "rcc.exe", "uic.exe", "lrelease.exe", "lupdate.exe")) {
+            $opt = if ($t -in @("lrelease.exe", "lupdate.exe")) { "-version" } else { "-v" }
+            $out = & (Join-Path $qtPrefix "bin\$t") $opt 2>&1 | Out-String
+            Write-Host "$t -> $($out.Trim())"
+            if ($LASTEXITCODE -ne 0) { throw "Qt host tool failed: $t" }
+          }
           "QT_PREFIX=$qtPrefix" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "Qt6_DIR=$(Join-Path $qtPrefix 'lib\cmake\Qt6')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           (Join-Path $qtPrefix "bin") | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
