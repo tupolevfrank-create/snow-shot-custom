@@ -450,7 +450,7 @@ function Resolve-SnowQtDir {
                         ForEach-Object { Join-Path $_.FullName "lib\cmake\Qt6" }
                 }
         }
-        $candidates = @($explicitCandidates + $discoveredCandidates) | Select-Object -Unique
+        $candidates = @(@($explicitCandidates) + @($discoveredCandidates)) | Select-Object -Unique
     }
 
     $target = if ($Preset) { Get-SnowWindowsTarget -Preset $Preset } else { $null }
