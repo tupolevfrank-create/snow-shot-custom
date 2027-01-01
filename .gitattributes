@@ -1,5 +1,6 @@
 *.onnx binary
 *.dll binary
+*.patch text eol=lf
 # Preserve the original bytes of shared vcpkg ABI inputs across Windows checkouts.
 /cmake/SnowBuildToolchain.cmake text eol=lf
 /scripts/build-toolchain.json text eol=lf

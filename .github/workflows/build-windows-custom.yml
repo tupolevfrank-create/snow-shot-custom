@@ -43,11 +43,24 @@ jobs:
       SNOW_PRESET: ${{ inputs.preset || 'windows-msvc-performance' }}
       SNOW_RUN_TESTS: ${{ inputs.run_tests != false && 'true' || 'false' }}
     steps:
+      - name: Disable Git autocrlf for clean patch application
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository with submodules
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 1
+
+      - name: Normalize overlay patches to LF
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path "cmake\vcpkg-overlay-ports" -Filter "*.patch" -Recurse | ForEach-Object {
+            $bytes = [IO.File]::ReadAllBytes($_.FullName)
+            $text = [Text.Encoding]::UTF8.GetString($bytes).Replace("`r`n", "`n")
+            [IO.File]::WriteAllBytes($_.FullName, [Text.Encoding]::UTF8.GetBytes($text))
+          }
 
       - name: Ensure CMake 4.2.3+
         shell: pwsh
@@ -136,15 +149,18 @@ jobs:
             "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           }
 
-      - name: Cache vcpkg & Cargo artifacts
-        uses: actions/cache@v4
+      - name: Restore vcpkg & Cargo caches
+        id: cache-deps
+        uses: actions/cache/restore@v4
         with:
           path: |
             .tools/vcpkg/installed
+            ~/AppData/Local/vcpkg/archives
             ~/.cargo/registry
             ~/.cargo/git
-          key: snow-shot-win-x64-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1') }}
+          key: snow-shot-win-x64-v2-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1') }}
           restore-keys: |
+            snow-shot-win-x64-v2-
             snow-shot-win-x64-
 
       - name: Bootstrap vcpkg and Rust toolchains
@@ -152,6 +168,17 @@ jobs:
         run: |
           $qtDir = Join-Path $env:QT_PREFIX "lib/cmake/Qt6"
           & .\scripts\bootstrap.ps1 -Architecture x64 -Preset $env:SNOW_PRESET -Qt6Dir $qtDir -VcpkgVariants Dynamic
+
+      - name: Save vcpkg & Cargo caches (even on downstream failure)
+        if: always() && steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .tools/vcpkg/installed
+            ~/AppData/Local/vcpkg/archives
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: snow-shot-win-x64-v2-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1') }}-${{ github.run_id }}
 
       - name: Configure and build Snow Shot
         shell: pwsh
