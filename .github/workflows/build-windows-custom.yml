@@ -80,16 +80,28 @@ jobs:
           targets: x86_64-pc-windows-msvc
           components: rustfmt, clippy
 
-      - name: Install Qt 6.12.0 (MSVC x64)
-        uses: jurplel/install-qt-action@v4
-        id: install-qt
+      - name: Cache Qt 6.12.0 (MSVC x64)
+        id: cache-qt
+        uses: actions/cache@v4
         with:
-          version: "6.12.0"
-          host: windows
-          target: desktop
-          arch: win64_msvc2022_64
-          modules: qtimageformats
-          cache: true
+          path: C:\Qt\6.12.0\msvc2022_64
+          key: qt-6.12.0-win64-msvc2022-64-qtimageformats-v1
+
+      - name: Install Qt 6.12.0 (MSVC x64) via aqtinstall 3.3+
+        shell: pwsh
+        run: |
+          $qtPrefix = "C:\Qt\6.12.0\msvc2022_64"
+          $qtConfig = Join-Path $qtPrefix "lib\cmake\Qt6\Qt6Config.cmake"
+          if (-not (Test-Path -LiteralPath $qtConfig)) {
+            python -m pip install --upgrade "aqtinstall>=3.3.0"
+            python -m aqt install-qt windows desktop 6.12.0 win64_msvc2022_64 -O "C:\Qt" -m qtimageformats
+          }
+          if (-not (Test-Path -LiteralPath $qtConfig)) {
+            throw "Qt 6.12.0 installation failed: $qtConfig not found"
+          }
+          "QT_PREFIX=$qtPrefix" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "Qt6_DIR=$(Join-Path $qtPrefix 'lib\cmake\Qt6')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          (Join-Path $qtPrefix "bin") | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Cache vcpkg & Cargo artifacts
         uses: actions/cache@v4
@@ -105,7 +117,7 @@ jobs:
       - name: Bootstrap vcpkg and Rust toolchains
         shell: pwsh
         run: |
-          $qtDir = Join-Path "${{ steps.install-qt.outputs.qtpath }}" "lib/cmake/Qt6"
+          $qtDir = Join-Path $env:QT_PREFIX "lib/cmake/Qt6"
           & .\scripts\bootstrap.ps1 -Architecture x64 -Preset $env:SNOW_PRESET -Qt6Dir $qtDir -VcpkgVariants Dynamic
 
       - name: Configure and build Snow Shot
@@ -150,7 +162,7 @@ jobs:
           }
           Copy-Item -Path "$binDir\*" -Destination $stage -Recurse -Force
           # Bundle Qt runtime DLLs and plugins so snow_shot.exe runs standalone on Windows
-          $windeployqt = Join-Path "${{ steps.install-qt.outputs.qtpath }}" "bin\windeployqt.exe"
+          $windeployqt = Join-Path $env:QT_PREFIX "bin\windeployqt.exe"
           $exe = Join-Path $stage "snow_shot.exe"
           if ((Test-Path $windeployqt) -and (Test-Path $exe)) {
             $modeFlag = if ($config -eq 'Debug') { '--debug' } else { '--release' }
