@@ -22,6 +22,8 @@ on:
       - feat/**
     paths:
       - snow_shot/**
+      - cmake/**
+      - scripts/**
       - CMakeLists.txt
       - CMakePresets.json
       - .github/workflows/build-windows-custom.yml
