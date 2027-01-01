@@ -155,8 +155,13 @@ function(snow_add_rust_static_libraries batch_name)
     find_program(CARGO_EXECUTABLE NAMES cargo REQUIRED)
     snow_require_rust_version("${SNOW_RUST_MANIFEST_DIR}")
     if(NOT DEFINED SNOW_RUST_CARGO_TARGET_DIR OR SNOW_RUST_CARGO_TARGET_DIR STREQUAL "")
-        set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
-            "Cargo target directory for the active CMake build tree.")
+        if(DEFINED ENV{SNOW_RUST_CARGO_TARGET_DIR} AND NOT "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" STREQUAL "")
+            set(SNOW_RUST_CARGO_TARGET_DIR "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" CACHE PATH
+                "Cargo target directory for the active CMake build tree.")
+        else()
+            set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
+                "Cargo target directory for the active CMake build tree.")
+        endif()
     endif()
     if(NOT DEFINED SNOW_RUST_RELEASE_PROFILE OR SNOW_RUST_RELEASE_PROFILE STREQUAL "")
         set(SNOW_RUST_RELEASE_PROFILE "release" CACHE STRING
@@ -401,8 +406,13 @@ function(snow_add_rust_executable target_name)
     endif()
     find_program(CARGO_EXECUTABLE NAMES cargo REQUIRED)
     if(NOT DEFINED SNOW_RUST_CARGO_TARGET_DIR OR SNOW_RUST_CARGO_TARGET_DIR STREQUAL "")
-        set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
-            "Cargo target directory for the active CMake build tree.")
+        if(DEFINED ENV{SNOW_RUST_CARGO_TARGET_DIR} AND NOT "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" STREQUAL "")
+            set(SNOW_RUST_CARGO_TARGET_DIR "$ENV{SNOW_RUST_CARGO_TARGET_DIR}" CACHE PATH
+                "Cargo target directory for the active CMake build tree.")
+        else()
+            set(SNOW_RUST_CARGO_TARGET_DIR "${CMAKE_BINARY_DIR}/cargo" CACHE PATH
+                "Cargo target directory for the active CMake build tree.")
+        endif()
     endif()
     if(NOT DEFINED SNOW_RUST_RELEASE_PROFILE OR SNOW_RUST_RELEASE_PROFILE STREQUAL "")
         set(SNOW_RUST_RELEASE_PROFILE "release" CACHE STRING

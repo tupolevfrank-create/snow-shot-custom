@@ -22,6 +22,7 @@ on:
       - feat/**
     paths:
       - snow_shot/**
+      - snow-crates/**
       - cmake/**
       - scripts/**
       - CMakeLists.txt
@@ -44,6 +45,7 @@ jobs:
     env:
       SNOW_PRESET: ${{ inputs.preset || 'windows-msvc-performance' }}
       SNOW_RUN_TESTS: ${{ inputs.run_tests != false && 'true' || 'false' }}
+      SNOW_RUST_CARGO_TARGET_DIR: C:/sc
     steps:
       - name: Disable Git autocrlf for clean patch application
         shell: pwsh
