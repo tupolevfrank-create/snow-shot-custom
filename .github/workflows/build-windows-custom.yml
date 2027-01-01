@@ -167,6 +167,15 @@ jobs:
       - name: Bootstrap vcpkg and Rust toolchains
         shell: pwsh
         run: |
+          if ((Test-Path ".tools\vcpkg\installed") -and -not (Test-Path ".tools\vcpkg\.git")) {
+            $tmp = Join-Path $env:RUNNER_TEMP "vcpkg-installed-restore"
+            if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+            Move-Item ".tools\vcpkg\installed" $tmp -Force
+            Remove-Item ".tools\vcpkg" -Recurse -Force -ErrorAction SilentlyContinue
+            git clone https://github.com/microsoft/vcpkg.git ".tools\vcpkg"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to clone vcpkg" }
+            Move-Item $tmp ".tools\vcpkg\installed" -Force
+          }
           $qtDir = Join-Path $env:QT_PREFIX "lib/cmake/Qt6"
           & .\scripts\bootstrap.ps1 -Architecture x64 -Preset $env:SNOW_PRESET -Qt6Dir $qtDir -VcpkgVariants Dynamic
 
