@@ -88,7 +88,8 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
-          modules: qtimageformats qtsvg qttools qttranslations
+          modules: qtimageformats
+          cache: true
 
       - name: Cache vcpkg & Cargo artifacts
         uses: actions/cache@v4
