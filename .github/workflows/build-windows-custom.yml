@@ -1,0 +1,165 @@
+name: Build Snow Shot Custom (Windows x64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: CMake build preset (windows-msvc-performance = Release + ready-to-run package)
+        required: true
+        default: windows-msvc-performance
+        type: choice
+        options:
+          - windows-msvc-performance
+          - windows-msvc-debug
+      run_tests:
+        description: Run all custom feature unit tests
+        required: false
+        default: true
+        type: boolean
+  push:
+    branches:
+      - main
+      - feat/**
+    paths:
+      - snow_shot/**
+      - CMakeLists.txt
+      - CMakePresets.json
+      - .github/workflows/build-windows-custom.yml
+  pull_request:
+    paths:
+      - snow_shot/**
+      - CMakeLists.txt
+      - CMakePresets.json
+
+concurrency:
+  group: snow-shot-custom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 90
+    env:
+      SNOW_PRESET: ${{ inputs.preset || 'windows-msvc-performance' }}
+      SNOW_RUN_TESTS: ${{ inputs.run_tests != false && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Ensure CMake 4.2.3+
+        shell: pwsh
+        run: |
+          $needInstall = $true
+          $cmakeCmd = Get-Command cmake -ErrorAction SilentlyContinue
+          if ($cmakeCmd) {
+            $verLine = (& cmake --version | Select-Object -First 1)
+            Write-Host "Found $verLine"
+            if ($verLine -match 'cmake version (\d+)\.(\d+)') {
+              if ([int]$Matches[1] -gt 4 -or ([int]$Matches[1] -eq 4 -and [int]$Matches[2] -ge 2)) {
+                $needInstall = $false
+              }
+            }
+          }
+          if ($needInstall) {
+            $ver = "4.2.3"
+            $zip = Join-Path $env:RUNNER_TEMP "cmake-$ver-windows-x86_64.zip"
+            $dst = Join-Path $env:RUNNER_TEMP "cmake-$ver"
+            Invoke-WebRequest -Uri "https://github.com/Kitware/CMake/releases/download/v$ver/cmake-$ver-windows-x86_64.zip" -OutFile $zip
+            Expand-Archive -Path $zip -DestinationPath $dst -Force
+            $bin = Join-Path $dst "cmake-$ver-windows-x86_64\bin"
+            $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            Write-Host "Installed CMake $ver to $bin"
+          }
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
+
+      - name: Install Qt 6.12.0 (MSVC x64)
+        uses: jurplel/install-qt-action@v4
+        id: install-qt
+        with:
+          version: "6.12.0"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtimageformats qtsvg qttools qttranslations
+
+      - name: Cache vcpkg & Cargo artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/vcpkg/installed
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: snow-shot-win-x64-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1') }}
+          restore-keys: |
+            snow-shot-win-x64-
+
+      - name: Bootstrap vcpkg and Rust toolchains
+        shell: pwsh
+        run: |
+          $qtDir = Join-Path "${{ steps.install-qt.outputs.qtpath }}" "lib/cmake/Qt6"
+          & .\scripts\bootstrap.ps1 -Architecture x64 -Preset $env:SNOW_PRESET -Qt6Dir $qtDir -VcpkgVariants Dynamic
+
+      - name: Configure and build Snow Shot
+        shell: pwsh
+        run: |
+          $targets = @("snow_shot")
+          if ($env:SNOW_RUN_TESTS -eq 'true') {
+            $targets += @(
+              "snow-shot-cloud-upload-tests",
+              "snow-shot-history-search-tests",
+              "snow-shot-offline-recognition-tests",
+              "snow-shot-pinned-enhancements-tests",
+              "snow-shot-post-capture-pipeline-tests",
+              "snow-shot-remaining-features-tests",
+              "snow-shot-recognition-file-export-tests",
+              "snow-shot-recognition-model-tests",
+              "snow-shot-recognition-session-controller-tests",
+              "snow-shot-system-tray-controller-tests",
+              "snow-shot-tool-palette-tests"
+            )
+          }
+          foreach ($target in $targets) {
+            & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target $target
+          }
+
+      - name: Run focused custom feature unit tests
+        if: env.SNOW_RUN_TESTS == 'true'
+        shell: pwsh
+        run: |
+          $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
+          ctest --test-dir "build\$env:SNOW_PRESET" -C $config -R "snow-shot-(cloud-upload|history-search|offline-recognition|pinned-enhancements|post-capture-pipeline|remaining-features|recognition-file-export|recognition-model|recognition-session-controller|system-tray-controller|tool-palette)-tests" --output-on-failure
+
+      - name: Package portable Windows x64 build with Qt runtime
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "snow-shot-custom-win-x64"
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
+          $binDir = Join-Path "build\$env:SNOW_PRESET\snow_shot" $config
+          if (-not (Test-Path $binDir)) {
+            throw "Build output directory not found: $binDir"
+          }
+          Copy-Item -Path "$binDir\*" -Destination $stage -Recurse -Force
+          # Bundle Qt runtime DLLs and plugins so snow_shot.exe runs standalone on Windows
+          $windeployqt = Join-Path "${{ steps.install-qt.outputs.qtpath }}" "bin\windeployqt.exe"
+          $exe = Join-Path $stage "snow_shot.exe"
+          if ((Test-Path $windeployqt) -and (Test-Path $exe)) {
+            $modeFlag = if ($config -eq 'Debug') { '--debug' } else { '--release' }
+            & $windeployqt $modeFlag --no-compiler-runtime --no-translations $exe
+          }
+          Copy-Item -Path "scripts\prepare-offline-latex-table-models.py" -Destination $stage -Force
+
+      - name: Upload Snow Shot Windows x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: snow-shot-custom-${{ env.SNOW_PRESET }}-win-x64
+          path: ${{ runner.temp }}/snow-shot-custom-win-x64
+          retention-days: 14
