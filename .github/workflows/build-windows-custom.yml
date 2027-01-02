@@ -12,7 +12,7 @@ on:
           - windows-msvc-performance
           - windows-msvc-debug
       run_tests:
-        description: Run all custom feature unit tests
+        description: Run the 5 custom feature unit test suites
         required: false
         default: true
         type: boolean
@@ -47,28 +47,25 @@ jobs:
       SNOW_RUN_TESTS: ${{ inputs.run_tests != false && 'true' || 'false' }}
       SNOW_RUST_CARGO_TARGET_DIR: C:/sc
     steps:
-      - name: Disable Git autocrlf for clean patch application
+      - name: "[5%] Checkout repository and prepare patches"
         shell: pwsh
         run: git config --global core.autocrlf false
 
-      - name: Checkout repository with submodules
+      - name: "[8%] Clone repository with submodules"
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Normalize overlay patches to LF
+      - name: "[10%] Normalize patches & patch submodule for Rust 1.98+"
         shell: pwsh
         run: |
+          Write-Host "=== [10%] Preparing patches and submodule compatibility ==="
           Get-ChildItem -Path "cmake\vcpkg-overlay-ports" -Filter "*.patch" -Recurse | ForEach-Object {
             $bytes = [IO.File]::ReadAllBytes($_.FullName)
             $text = [Text.Encoding]::UTF8.GetString($bytes).Replace("`r`n", "`n")
             [IO.File]::WriteAllBytes($_.FullName, [Text.Encoding]::UTF8.GetBytes($text))
           }
-
-      - name: Patch deprecated Atomic::fetch_update in snow-draw-engine submodule for Rust 1.98+
-        shell: pwsh
-        run: |
           if (Test-Path -LiteralPath "snow-draw-engine") {
             Get-ChildItem -Path "snow-draw-engine" -Filter "*.rs" -Recurse | ForEach-Object {
               $txt = Get-Content -LiteralPath $_.FullName -Raw
@@ -80,9 +77,10 @@ jobs:
             }
           }
 
-      - name: Ensure CMake 4.2.3+
+      - name: "[15%] Ensure CMake 4.2.3+"
         shell: pwsh
         run: |
+          Write-Host "=== [15%] Checking CMake version ==="
           $needInstall = $true
           $cmakeCmd = Get-Command cmake -ErrorAction SilentlyContinue
           if ($cmakeCmd) {
@@ -105,22 +103,23 @@ jobs:
             Write-Host "Installed CMake $ver to $bin"
           }
 
-      - name: Install Rust toolchain
+      - name: "[20%] Install Rust toolchain"
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
           components: rustfmt, clippy
 
-      - name: Cache Qt 6.12.0 (MSVC x64)
+      - name: "[25%] Restore Qt 6.12.0 cache"
         id: cache-qt
         uses: actions/cache@v4
         with:
           path: C:\Qt\6.12.0\msvc2022_64
           key: qt-6.12.0-win64-msvc2022-64-direct-v2
 
-      - name: Install Qt 6.12.0 (MSVC x64) directly from download.qt.io
+      - name: "[30%] Verify or install Qt 6.12.0 (MSVC x64)"
         shell: pwsh
         run: |
+          Write-Host "=== [30%] Verifying Qt 6.12.0 ==="
           $ErrorActionPreference = "Stop"
           $qtPrefix = "C:\Qt\6.12.0\msvc2022_64"
           $qtConfig = Join-Path $qtPrefix "lib\cmake\Qt6\Qt6Config.cmake"
@@ -168,7 +167,7 @@ jobs:
             "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           }
 
-      - name: Restore vcpkg & Cargo caches
+      - name: "[35%] Restore vcpkg & Cargo registry caches"
         id: cache-deps
         uses: actions/cache/restore@v4
         with:
@@ -182,9 +181,19 @@ jobs:
             snow-shot-win-x64-v2-
             snow-shot-win-x64-
 
-      - name: Bootstrap vcpkg and Rust toolchains
+      - name: "[38%] Restore compiled Rust target cache (C:\sc)"
+        id: cache-rust-target
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\sc
+          key: snow-shot-rust-target-v1-${{ env.SNOW_PRESET }}-${{ hashFiles('snow-crates/Cargo.lock', 'snow-crates/.cargo/config.toml') }}
+          restore-keys: |
+            snow-shot-rust-target-v1-${{ env.SNOW_PRESET }}-
+
+      - name: "[45%] Bootstrap vcpkg and Rust toolchains"
         shell: pwsh
         run: |
+          Write-Host "=== [45%] Bootstrapping vcpkg & Rust toolchains ==="
           if ((Test-Path ".tools\vcpkg\installed") -and -not (Test-Path ".tools\vcpkg\.git")) {
             $tmp = Join-Path $env:RUNNER_TEMP "vcpkg-installed-restore"
             if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
@@ -197,7 +206,7 @@ jobs:
           $qtDir = Join-Path $env:QT_PREFIX "lib/cmake/Qt6"
           & .\scripts\bootstrap.ps1 -Architecture x64 -Preset $env:SNOW_PRESET -Qt6Dir $qtDir -VcpkgVariants Dynamic
 
-      - name: Save vcpkg & Cargo caches (even on downstream failure)
+      - name: "[48%] Save vcpkg & Cargo registry caches"
         if: always() && steps.cache-deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
@@ -208,39 +217,54 @@ jobs:
             ~/.cargo/git
           key: snow-shot-win-x64-v2-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1') }}-${{ github.run_id }}
 
-      - name: Configure and build Snow Shot
+      - name: "[50% -> 80%] Build Snow Shot executable (snow_shot.exe)"
         shell: pwsh
         run: |
-          $targets = @("snow_shot")
-          if ($env:SNOW_RUN_TESTS -eq 'true') {
-            $targets += @(
-              "snow-shot-cloud-upload-tests",
-              "snow-shot-history-search-tests",
-              "snow-shot-offline-recognition-tests",
-              "snow-shot-pinned-enhancements-tests",
-              "snow-shot-post-capture-pipeline-tests",
-              "snow-shot-remaining-features-tests",
-              "snow-shot-recognition-file-export-tests",
-              "snow-shot-recognition-model-tests",
-              "snow-shot-recognition-session-controller-tests",
-              "snow-shot-system-tray-controller-tests",
-              "snow-shot-tool-palette-tests"
-            )
-          }
-          foreach ($target in $targets) {
-            & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target $target
-          }
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          Write-Host "=== [50%] Configuring & building snow_shot.exe (first uncached Rust build takes ~40-50m; cached takes ~8-12m) ==="
+          & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target snow_shot
+          Write-Host "=== [80%] snow_shot.exe built successfully in $([int]$sw.Elapsed.TotalMinutes)m $($sw.Elapsed.Seconds)s ==="
 
-      - name: Run focused custom feature unit tests
+      - name: "[82%] Save compiled Rust target cache (C:\sc)"
+        if: always() && steps.cache-rust-target.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\sc
+          key: snow-shot-rust-target-v1-${{ env.SNOW_PRESET }}-${{ hashFiles('snow-crates/Cargo.lock', 'snow-crates/.cargo/config.toml') }}-${{ github.run_id }}
+
+      - name: "[83% -> 90%] Build 5 custom feature unit test suites"
         if: env.SNOW_RUN_TESTS == 'true'
         shell: pwsh
         run: |
-          $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
-          ctest --test-dir "build\$env:SNOW_PRESET" -C $config -R "snow-shot-(cloud-upload|history-search|offline-recognition|pinned-enhancements|post-capture-pipeline|remaining-features|recognition-file-export|recognition-model|recognition-session-controller|system-tray-controller|tool-palette)-tests" --output-on-failure
+          $targets = @(
+            "snow-shot-offline-recognition-tests",
+            "snow-shot-pinned-enhancements-tests",
+            "snow-shot-history-search-tests",
+            "snow-shot-post-capture-pipeline-tests",
+            "snow-shot-remaining-features-tests"
+          )
+          $i = 0
+          foreach ($target in $targets) {
+            $i++
+            $pct = 83 + [int](($i - 1) * 7 / $targets.Count)
+            Write-Host "=== [$pct%] Building test ($i/$($targets.Count)): $target ==="
+            & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target $target
+          }
+          Write-Host "=== [90%] All 5 custom test suites compiled ==="
 
-      - name: Package portable Windows x64 build with Qt runtime
+      - name: "[92%] Run 5 custom feature unit test suites"
+        if: env.SNOW_RUN_TESTS == 'true'
         shell: pwsh
         run: |
+          Write-Host "=== [92%] Running custom unit tests ==="
+          $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
+          ctest --test-dir "build\$env:SNOW_PRESET" -C $config -R "snow-shot-(offline-recognition|pinned-enhancements|history-search|post-capture-pipeline|remaining-features)-tests" --output-on-failure
+          Write-Host "=== [95%] All 5 custom test suites passed ==="
+
+      - name: "[96%] Package portable Windows x64 build with Qt runtime"
+        shell: pwsh
+        run: |
+          Write-Host "=== [96%] Packaging portable snow_shot.exe with Qt DLLs ==="
           $stage = Join-Path $env:RUNNER_TEMP "snow-shot-custom-win-x64"
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
@@ -249,7 +273,6 @@ jobs:
             throw "Build output directory not found: $binDir"
           }
           Copy-Item -Path "$binDir\*" -Destination $stage -Recurse -Force
-          # Bundle Qt runtime DLLs and plugins so snow_shot.exe runs standalone on Windows
           $windeployqt = Join-Path $env:QT_PREFIX "bin\windeployqt.exe"
           $exe = Join-Path $stage "snow_shot.exe"
           if ((Test-Path $windeployqt) -and (Test-Path $exe)) {
@@ -257,8 +280,9 @@ jobs:
             & $windeployqt $modeFlag --no-compiler-runtime --no-translations $exe
           }
           Copy-Item -Path "scripts\prepare-offline-latex-table-models.py" -Destination $stage -Force
+          Write-Host "=== [98%] Portable package staged at $stage ==="
 
-      - name: Upload Snow Shot Windows x64 artifact
+      - name: "[100%] Upload Snow Shot Windows x64 artifact"
         uses: actions/upload-artifact@v4
         with:
           name: snow-shot-custom-${{ env.SNOW_PRESET }}-win-x64

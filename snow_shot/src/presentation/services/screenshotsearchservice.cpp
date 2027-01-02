@@ -227,8 +227,7 @@ void ScreenshotSearchService::reverseImageSearch(const QImage& image,
     if (engine == ReverseImageSearchEngine::BaiduImage) {
         QByteArray pngBytes;
         QBuffer buffer(&pngBytes);
-        buffer.open(QIODevice::WriteOnly);
-        const bool encodedOk = image.save(&buffer, "PNG");
+        const bool encodedOk = buffer.open(QIODevice::WriteOnly) && image.save(&buffer, "PNG");
         auto* manager = sharedSearchNetworkManager();
         if (encodedOk && !pngBytes.isEmpty() && manager != nullptr) {
             auto* multiPart = new QHttpMultiPart(QHttpMultiPart::FormDataType);

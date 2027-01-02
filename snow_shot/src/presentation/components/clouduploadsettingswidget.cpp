@@ -151,7 +151,8 @@ CloudUploadSettingsWidget::CloudUploadSettingsWidget(settings::SettingsRuntimeSe
             [this](const QVariant& value) {
                 if (m_pipelineToggle->isSynchronizing())
                     return;
-                presentation::PostCapturePipelineStore::instance().setEnabled(value.toBool());
+                static_cast<void>(
+                    presentation::PostCapturePipelineStore::instance().setEnabled(value.toBool()));
                 syncPipelineSummary();
             });
 

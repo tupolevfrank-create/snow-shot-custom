@@ -208,10 +208,12 @@ void testArchiveSaveAndExpiredCleanup() {
     {
         QFile f1(first.savedPath);
         require(f1.open(QIODevice::ReadWrite), "reopen first archive");
-        f1.setFileTime(nowUtc.addDays(-2), QFileDevice::FileModificationTime);
+        require(f1.setFileTime(nowUtc.addDays(-2), QFileDevice::FileModificationTime),
+                "update first archive mtime");
         QFile f2(second.savedPath);
         require(f2.open(QIODevice::ReadWrite), "reopen second archive");
-        f2.setFileTime(nowUtc.addDays(-2), QFileDevice::FileModificationTime);
+        require(f2.setFileTime(nowUtc.addDays(-2), QFileDevice::FileModificationTime),
+                "update second archive mtime");
     }
 
     const auto report =
