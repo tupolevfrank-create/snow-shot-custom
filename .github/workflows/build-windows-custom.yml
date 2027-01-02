@@ -195,8 +195,9 @@ jobs:
             ~/AppData/Local/vcpkg/archives
             ~/.cargo/registry
             ~/.cargo/git
-          key: snow-shot-win-x64-v2-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1') }}
+          key: snow-shot-win-x64-v3-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1', 'cmake/vcpkg-overlay-ports/*/portfile.cmake') }}
           restore-keys: |
+            snow-shot-win-x64-v3-
             snow-shot-win-x64-v2-
             snow-shot-win-x64-
 
@@ -236,7 +237,7 @@ jobs:
             ~/AppData/Local/vcpkg/archives
             ~/.cargo/registry
             ~/.cargo/git
-          key: snow-shot-win-x64-v2-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1') }}-${{ github.run_id }}
+          key: snow-shot-win-x64-v3-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1', 'cmake/vcpkg-overlay-ports/*/portfile.cmake') }}-${{ github.run_id }}
 
       - name: "[50% -> 80%] Build Snow Shot executable (snow_shot.exe)"
         shell: pwsh

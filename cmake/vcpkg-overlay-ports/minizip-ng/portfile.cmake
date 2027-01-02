@@ -1,8 +1,12 @@
 if(VCPKG_TARGET_IS_WINDOWS)
     vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
-    # Snow Shot links the static Qt kit and therefore uses the static CRT even
-    # in its debug preset. minizip is linked into that executable directly.
-    set(VCPKG_CRT_LINKAGE static)
+endif()
+if(VCPKG_CRT_LINKAGE STREQUAL "static")
+    set(_minizip_crt_release "MultiThreaded")
+    set(_minizip_crt_debug "MultiThreadedDebug")
+else()
+    set(_minizip_crt_release "MultiThreadedDLL")
+    set(_minizip_crt_debug "MultiThreadedDebugDLL")
 endif()
 
 vcpkg_from_github(
@@ -27,9 +31,9 @@ vcpkg_cmake_configure(
         -DMZ_ICONV=OFF
         -DMZ_COMPAT=OFF
     OPTIONS_RELEASE
-        -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+        -DCMAKE_MSVC_RUNTIME_LIBRARY=${_minizip_crt_release}
     OPTIONS_DEBUG
-        -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDebug
+        -DCMAKE_MSVC_RUNTIME_LIBRARY=${_minizip_crt_debug}
 )
 vcpkg_cmake_install()
 vcpkg_fixup_pkgconfig()
