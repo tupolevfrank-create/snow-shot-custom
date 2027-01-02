@@ -400,6 +400,9 @@ jobs:
             & $windeployqt $modeFlag --no-compiler-runtime --no-translations $exe
           }
           Copy-Item -Path "scripts\prepare-offline-latex-table-models.py" -Destination $stage -Force
+          # Enable portable mode out of the box so screenshot history and settings stay inside the install folder.
+          Set-Content -LiteralPath (Join-Path $stage "__data_directory") -Value "data" -NoNewline -Encoding utf8
+          New-Item -ItemType Directory -Path (Join-Path $stage "screenshots") -Force | Out-Null
           $totalBytes = (Get-ChildItem -Path $stage -Recurse -File | Measure-Object -Property Length -Sum).Sum
           $totalMb = [math]::Round($totalBytes / 1MB, 1)
           Write-Host "=== [98%] (Block 100%: 4/4) Slim portable package ready: $totalMb MB at $stage ==="

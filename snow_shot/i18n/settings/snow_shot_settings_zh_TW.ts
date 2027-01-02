@@ -702,6 +702,10 @@
             <translation>GitHub 存取權杖 (Token)</translation>
         </message>
         <message>
+            <source>Leave blank to use &lt;installDir&gt;/screenshots/archive</source>
+            <translation>留空則預設儲存至 &lt;安裝目錄&gt;/screenshots/archive</translation>
+        </message>
+        <message>
             <source>Leave blank to use Pictures/SnowShotArchive</source>
             <translation>留空則預設儲存至 Pictures/SnowShotArchive</translation>
         </message>
@@ -7229,8 +7233,8 @@ Unavailable: %2</source>
         <message numerus="yes">
             <source>%1 credits</source>
             <translation>
-            <numerusform>%1 積分</numerusform>
-        </translation>
+                <numerusform>%1 積分</numerusform>
+            </translation>
         </message>
         <message>
             <source>Confirm your password</source>

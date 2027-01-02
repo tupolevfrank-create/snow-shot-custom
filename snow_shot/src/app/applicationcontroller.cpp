@@ -1517,7 +1517,7 @@ class ApplicationController::Impl {
             return;
         const QPointer<ApplicationController> guard(&q);
         presentation::ScreenshotCornerToast::Request toast;
-        toast.title = ApplicationController::tr("Snow Shot is running");
+        toast.title = ApplicationController::tr("PrismShot is running");
         toast.message = ApplicationController::tr(
             "Ready in the background. Press your screenshot shortcut or click the tray icon to "
             "capture.");

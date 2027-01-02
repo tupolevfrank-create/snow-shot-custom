@@ -761,7 +761,7 @@ void CloudUploadSettingsWidget::openPipelineEditor() {
             makeMeta(QStringLiteral("pipelineArchiveDirectory"),
                      QT_TRANSLATE_NOOP("CloudUploadSettingsWidget", "Archive directory"),
                      QT_TRANSLATE_NOOP("CloudUploadSettingsWidget",
-                                       "Leave blank to use Pictures/SnowShotArchive")),
+                                       "Leave blank to use <installDir>/screenshots/archive")),
             options)
             .field;
     auto archiveSubfolder =

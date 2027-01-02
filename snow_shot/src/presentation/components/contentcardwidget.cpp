@@ -3,10 +3,6 @@
 #include "snow_shot/app/editionfeatures.h"
 
 #include "snow_shot/presentation/components/aboutpagewidget.h"
-#if !SNOW_SHOT_EDITION_MINI
-#include "snow_shot/presentation/components/accountpagewidget.h"
-#include "snow_shot/app/accountsessionservice.h"
-#endif
 #if SNOW_SHOT_ENABLE_TEXT_TRANSLATION
 #include "snow_shot/presentation/components/translationpagewidget.h"
 #endif
@@ -214,12 +210,7 @@ QWidget* ContentCardWidget::createPage(
 #endif
     }
     case SettingsPageKind::Account:
-#if !SNOW_SHOT_EDITION_MINI
-        return new AccountPageWidget(
-            snow_shot::app::AccountSessionService::forClient(m_translationClient), this);
-#else
         return nullptr;
-#endif
     case SettingsPageKind::About:
         return new AboutPageWidget(this);
     case SettingsPageKind::GeneratedSettings: {

@@ -24,12 +24,20 @@
             <translation>關於 %1</translation>
         </message>
         <message>
+            <source>About PrismShot</source>
+            <translation>關於 PrismShot</translation>
+        </message>
+        <message>
             <source>About Snow Shot</source>
             <translation>關於 Snow Shot</translation>
         </message>
         <message>
             <source>Automatic updates are unavailable for this copy</source>
             <translation>此副本無法使用自動更新</translation>
+        </message>
+        <message>
+            <source>Based on Snow Shot</source>
+            <translation>基於 Snow Shot 開發</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -150,6 +158,14 @@
         <message>
             <source>Preview</source>
             <translation>預覽版</translation>
+        </message>
+        <message>
+            <source>PrismShot logo</source>
+            <translation>PrismShot 圖示</translation>
+        </message>
+        <message>
+            <source>PrismShot · Local customized offline screenshot utility based on Snow Shot</source>
+            <translation>PrismShot · 基於 Snow Shot 開發的本機離線截圖工具</translation>
         </message>
         <message>
             <source>Privacy policy</source>
@@ -941,6 +957,10 @@
         <message>
             <source>Open main window</source>
             <translation>開啟主視窗</translation>
+        </message>
+        <message>
+            <source>PrismShot is running</source>
+            <translation>PrismShot 已啟動執行</translation>
         </message>
         <message>
             <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>

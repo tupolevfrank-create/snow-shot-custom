@@ -69,6 +69,7 @@ class AdImageLoader;
 class AdModal;
 class AdSegmented;
 class AdSelect;
+class AdSwitch;
 } // namespace adqt::widgets
 
 class ScreenshotHistoryPageDataSource : public QObject {
@@ -159,12 +160,24 @@ class ScreenshotHistoryPageWidget final : public QWidget {
     void runEntryAction(snow_shot::presentation::components::history_page::EntryActionId action,
                         const QString& id);
     void toggleFavorite(const QString& id);
-    enum class DeleteScope { Entry, Selection, All };
+    enum class DeleteScope { Entry, Selection, All, TimeRange };
+    enum class TimeDeletePreset {
+        SelectedRange,
+        OlderThan1Day,
+        OlderThan3Days,
+        OlderThan7Days,
+        OlderThan30Days
+    };
     struct PendingDeletion {
         DeleteScope scope;
         QVector<QString> ids;
+        QStringList exportedFiles;
+        QString timeRangeDescription;
         bool includesFavorites = false;
     };
+    void syncSaveEnabledSwitch();
+    adqt::widgets::AdContextMenu* createDeleteByTimeMenu();
+    void confirmTimeDeletion(TimeDeletePreset preset);
     void confirmDeletion(DeleteScope scope, const QString& id = {});
     void updateDeletePrompt();
     void acceptDeletion(DeleteScope scope);
@@ -197,6 +210,9 @@ class ScreenshotHistoryPageWidget final : public QWidget {
     adqt::widgets::AdSegmented* m_favoriteFilter = nullptr;
     adqt::widgets::AdSelect* m_sourceFilter = nullptr;
     adqt::widgets::AdDateRangePicker* m_dateRangeFilter = nullptr;
+    QLabel* m_saveEnabledLabel = nullptr;
+    adqt::widgets::AdSwitch* m_saveEnabledSwitch = nullptr;
+    adqt::widgets::AdButton* m_deleteByTimeButton = nullptr;
     adqt::widgets::AdSegmented* m_viewSwitch = nullptr;
     adqt::widgets::AdButton* m_deleteAllButton = nullptr;
     adqt::widgets::AdButton* m_refreshButton = nullptr;

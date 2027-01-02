@@ -1841,6 +1841,10 @@ Files:
             <translation>%1 MB</translation>
         </message>
         <message>
+            <source>%1 · %2 history item(s) and %3 saved file(s) will be permanently deleted.</source>
+            <translation>%1 · %2 history item(s) and %3 saved file(s) will be permanently deleted.</translation>
+        </message>
+        <message>
             <source>%1-%2 of %3</source>
             <translation>%1-%2 of %3</translation>
         </message>
@@ -1862,6 +1866,10 @@ Files:
         <message>
             <source>Batch actions</source>
             <translation>Batch actions</translation>
+        </message>
+        <message>
+            <source>Batch delete screenshots by selected date range or age</source>
+            <translation>Batch delete screenshots by selected date range or age</translation>
         </message>
         <message>
             <source>Bulk actions for selected screenshot history entries</source>
@@ -1904,8 +1912,19 @@ Files:
             <translation>Current monitor</translation>
         </message>
         <message>
+            <source>Date range: %1 to %2</source>
+            <translation>Date range: %1 to %2</translation>
+        </message>
+        <message>
             <source>Delete</source>
             <translation>Delete</translation>
+        </message>
+        <message numerus="yes">
+            <source>Delete %n screenshot(s) by time?</source>
+            <translation>
+                <numerusform>Delete %n screenshot by time?</numerusform>
+                <numerusform>Delete %n screenshots by time?</numerusform>
+            </translation>
         </message>
         <message numerus="yes">
             <source>Delete %n selected item(s)?</source>
@@ -1927,8 +1946,43 @@ Files:
             <translation>Delete all screenshot history?</translation>
         </message>
         <message>
+            <source>Delete by time</source>
+            <translation>Delete by time</translation>
+        </message>
+        <message>
+            <source>Delete older than 24 hours (%1)</source>
+            <translation>Delete older than 24 hours (%1)</translation>
+        </message>
+        <message>
+            <source>Delete older than 3 days (%1)</source>
+            <translation>Delete older than 3 days (%1)</translation>
+        </message>
+        <message>
+            <source>Delete older than 30 days (%1)</source>
+            <translation>Delete older than 30 days (%1)</translation>
+        </message>
+        <message>
+            <source>Delete older than 7 days (%1)</source>
+            <translation>Delete older than 7 days (%1)</translation>
+        </message>
+        <message>
+            <source>Delete selected date range (%1)</source>
+            <translation>Delete selected date range (%1)</translation>
+        </message>
+        <message>
+            <source>Delete selected date range (pick dates first)</source>
+            <translation>Delete selected date range (pick dates first)</translation>
+        </message>
+        <message>
             <source>Delete selected history entries</source>
             <translation>Delete selected history entries</translation>
+        </message>
+        <message numerus="yes">
+            <source>Deleted %n screenshot(s)</source>
+            <translation>
+                <numerusform>Deleted %n screenshot</numerusform>
+                <numerusform>Deleted %n screenshots</numerusform>
+            </translation>
         </message>
         <message>
             <source>Deselect all</source>
@@ -1959,6 +2013,10 @@ Files:
             <translation>Image editing</translation>
         </message>
         <message>
+            <source>Includes favorites with important content. This cannot be undone.</source>
+            <translation>Includes favorites with important content. This cannot be undone.</translation>
+        </message>
+        <message>
             <source>Last screenshot selection</source>
             <translation>Last screenshot selection</translation>
         </message>
@@ -1987,12 +2045,24 @@ Files:
             <translation>Save as file</translation>
         </message>
         <message>
+            <source>Save screenshots</source>
+            <translation>Save screenshots</translation>
+        </message>
+        <message>
             <source>Screenshot history</source>
             <translation>Screenshot history</translation>
         </message>
         <message>
             <source>Screenshot preview</source>
             <translation>Screenshot preview</translation>
+        </message>
+        <message>
+            <source>Screenshots older than %1 days</source>
+            <translation>Screenshots older than %1 days</translation>
+        </message>
+        <message>
+            <source>Screenshots older than 24 hours</source>
+            <translation>Screenshots older than 24 hours</translation>
         </message>
         <message>
             <source>Search text in screenshots</source>
@@ -2044,6 +2114,10 @@ Files:
         <message>
             <source>This will permanently delete all screenshots, including favorites with important content.</source>
             <translation>This will permanently delete all screenshots, including favorites with important content.</translation>
+        </message>
+        <message>
+            <source>Turn screenshot saving on or off (stored in the installation folder)</source>
+            <translation>Turn screenshot saving on or off (stored in the installation folder)</translation>
         </message>
     </context>
     <context>

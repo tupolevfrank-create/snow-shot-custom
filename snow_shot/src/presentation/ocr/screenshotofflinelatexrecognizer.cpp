@@ -726,12 +726,18 @@ OfflineLatexModelPaths discoverOfflineLatexModels(const QString& cacheRoot) {
     if (!cacheRoot.trimmed().isEmpty()) {
         candidateDirs.push_back(QDir(cacheRoot).filePath(QStringLiteral("offline_models/latex")));
     }
+    const QString appLocalData =
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    if (!appLocalData.isEmpty()) {
+        candidateDirs.push_back(QDir(appLocalData).filePath(QStringLiteral("offline_models/latex")));
+    }
     const QString appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (!appData.isEmpty()) {
         candidateDirs.push_back(QDir(appData).filePath(QStringLiteral("offline_models/latex")));
     }
     const QString appDir = QCoreApplication::applicationDirPath();
     if (!appDir.isEmpty()) {
+        candidateDirs.push_back(QDir(appDir).filePath(QStringLiteral("offline_models/latex")));
         candidateDirs.push_back(
             QDir(appDir).filePath(QStringLiteral("assets/offline_models/latex")));
     }

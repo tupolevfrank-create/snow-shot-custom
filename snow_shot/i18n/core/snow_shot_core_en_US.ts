@@ -24,12 +24,20 @@
             <translation>About %1</translation>
         </message>
         <message>
+            <source>About PrismShot</source>
+            <translation>About PrismShot</translation>
+        </message>
+        <message>
             <source>About Snow Shot</source>
             <translation>About Snow Shot</translation>
         </message>
         <message>
             <source>Automatic updates are unavailable for this copy</source>
             <translation>Automatic updates are unavailable for this copy</translation>
+        </message>
+        <message>
+            <source>Based on Snow Shot</source>
+            <translation>Based on Snow Shot</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -150,6 +158,14 @@
         <message>
             <source>Preview</source>
             <translation>Preview</translation>
+        </message>
+        <message>
+            <source>PrismShot logo</source>
+            <translation>PrismShot logo</translation>
+        </message>
+        <message>
+            <source>PrismShot · Local customized offline screenshot utility based on Snow Shot</source>
+            <translation>PrismShot · Local customized offline screenshot utility based on Snow Shot</translation>
         </message>
         <message>
             <source>Privacy policy</source>
@@ -941,6 +957,10 @@
         <message>
             <source>Open main window</source>
             <translation>Open main window</translation>
+        </message>
+        <message>
+            <source>PrismShot is running</source>
+            <translation>PrismShot is running</translation>
         </message>
         <message>
             <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>

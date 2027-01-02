@@ -1838,6 +1838,10 @@ Files:
             <translation>%1 MB</translation>
         </message>
         <message>
+            <source>%1 · %2 history item(s) and %3 saved file(s) will be permanently deleted.</source>
+            <translation>%1 · 將永久刪除 %2 條歷史記錄和 %3 個安裝目錄內已儲存的圖片檔案。</translation>
+        </message>
+        <message>
             <source>%1-%2 of %3</source>
             <translation>%1-%2 / %3</translation>
         </message>
@@ -1858,6 +1862,10 @@ Files:
         <message>
             <source>Batch actions</source>
             <translation>批次操作</translation>
+        </message>
+        <message>
+            <source>Batch delete screenshots by selected date range or age</source>
+            <translation>按所選日期範圍或時間段批次刪除歷史截圖與已儲存檔案</translation>
         </message>
         <message>
             <source>Bulk actions for selected screenshot history entries</source>
@@ -1900,8 +1908,18 @@ Files:
             <translation>目前顯示器</translation>
         </message>
         <message>
+            <source>Date range: %1 to %2</source>
+            <translation>日期範圍：%1 至 %2</translation>
+        </message>
+        <message>
             <source>Delete</source>
             <translation>刪除</translation>
+        </message>
+        <message numerus="yes">
+            <source>Delete %n screenshot(s) by time?</source>
+            <translation>
+                <numerusform>按時間批次刪除 %n 張截圖？</numerusform>
+            </translation>
         </message>
         <message numerus="yes">
             <source>Delete %n selected item(s)?</source>
@@ -1922,8 +1940,42 @@ Files:
             <translation>刪除所有截圖歷史？</translation>
         </message>
         <message>
+            <source>Delete by time</source>
+            <translation>按時間批次刪除</translation>
+        </message>
+        <message>
+            <source>Delete older than 24 hours (%1)</source>
+            <translation>刪除 24 小時前 (%1 項)</translation>
+        </message>
+        <message>
+            <source>Delete older than 3 days (%1)</source>
+            <translation>刪除 3 天前 (%1 項)</translation>
+        </message>
+        <message>
+            <source>Delete older than 30 days (%1)</source>
+            <translation>刪除 30 天前 (%1 項)</translation>
+        </message>
+        <message>
+            <source>Delete older than 7 days (%1)</source>
+            <translation>刪除 7 天前 (%1 項)</translation>
+        </message>
+        <message>
+            <source>Delete selected date range (%1)</source>
+            <translation>刪除所選日期範圍內 (%1 項)</translation>
+        </message>
+        <message>
+            <source>Delete selected date range (pick dates first)</source>
+            <translation>刪除所選日期範圍內（請先選擇左側日期）</translation>
+        </message>
+        <message>
             <source>Delete selected history entries</source>
             <translation>刪除選取的歷史記錄</translation>
+        </message>
+        <message numerus="yes">
+            <source>Deleted %n screenshot(s)</source>
+            <translation>
+                <numerusform>已刪除 %n 張截圖</numerusform>
+            </translation>
         </message>
         <message>
             <source>Deselect all</source>
@@ -1954,6 +2006,10 @@ Files:
             <translation>影像編輯</translation>
         </message>
         <message>
+            <source>Includes favorites with important content. This cannot be undone.</source>
+            <translation>包含已收藏的重要內容，刪除後無法復原。</translation>
+        </message>
+        <message>
             <source>Last screenshot selection</source>
             <translation>上一次截圖的選取範圍</translation>
         </message>
@@ -1982,12 +2038,24 @@ Files:
             <translation>儲存為檔案</translation>
         </message>
         <message>
+            <source>Save screenshots</source>
+            <translation>開啟儲存</translation>
+        </message>
+        <message>
             <source>Screenshot history</source>
             <translation>截圖歷史</translation>
         </message>
         <message>
             <source>Screenshot preview</source>
             <translation>螢幕擷取預覽</translation>
+        </message>
+        <message>
+            <source>Screenshots older than %1 days</source>
+            <translation>%1 天前的截圖</translation>
+        </message>
+        <message>
+            <source>Screenshots older than 24 hours</source>
+            <translation>24 小時前的截圖</translation>
         </message>
         <message>
             <source>Search text in screenshots</source>
@@ -2038,6 +2106,10 @@ Files:
         <message>
             <source>This will permanently delete all screenshots, including favorites with important content.</source>
             <translation>將永久刪除所有截圖，包括含有重要內容的收藏。</translation>
+        </message>
+        <message>
+            <source>Turn screenshot saving on or off (stored in the installation folder)</source>
+            <translation>開啟或關閉截圖儲存（預設儲存在軟體安裝目錄內）</translation>
         </message>
     </context>
     <context>

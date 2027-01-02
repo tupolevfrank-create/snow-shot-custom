@@ -702,6 +702,10 @@
             <translation>GitHub 访问令牌 (Token)</translation>
         </message>
         <message>
+            <source>Leave blank to use &lt;installDir&gt;/screenshots/archive</source>
+            <translation>留空则默认保存到 &lt;安装目录&gt;/screenshots/archive</translation>
+        </message>
+        <message>
             <source>Leave blank to use Pictures/SnowShotArchive</source>
             <translation>留空则默认保存到 Pictures/SnowShotArchive</translation>
         </message>
@@ -7229,8 +7233,8 @@ Unavailable: %2</source>
         <message numerus="yes">
             <source>%1 credits</source>
             <translation>
-            <numerusform>%1 积分</numerusform>
-        </translation>
+                <numerusform>%1 积分</numerusform>
+            </translation>
         </message>
         <message>
             <source>Confirm your password</source>

@@ -24,12 +24,20 @@
             <translation>О программе %1</translation>
         </message>
         <message>
+            <source>About PrismShot</source>
+            <translation>О PrismShot</translation>
+        </message>
+        <message>
             <source>About Snow Shot</source>
             <translation>О программе Snow Shot</translation>
         </message>
         <message>
             <source>Automatic updates are unavailable for this copy</source>
             <translation>В этой копии автоматические обновления недоступны</translation>
+        </message>
+        <message>
+            <source>Based on Snow Shot</source>
+            <translation>Разработано на базе Snow Shot</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -150,6 +158,14 @@
         <message>
             <source>Preview</source>
             <translation>Предварительная версия</translation>
+        </message>
+        <message>
+            <source>PrismShot logo</source>
+            <translation>Логотип PrismShot</translation>
+        </message>
+        <message>
+            <source>PrismShot · Local customized offline screenshot utility based on Snow Shot</source>
+            <translation>PrismShot · Локальная автономная утилита для снимков экрана на базе Snow Shot</translation>
         </message>
         <message>
             <source>Privacy policy</source>
@@ -941,6 +957,10 @@
         <message>
             <source>Open main window</source>
             <translation>Открыть главное окно</translation>
+        </message>
+        <message>
+            <source>PrismShot is running</source>
+            <translation>PrismShot запущен</translation>
         </message>
         <message>
             <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>

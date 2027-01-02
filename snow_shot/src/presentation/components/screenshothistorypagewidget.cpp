@@ -25,6 +25,7 @@
 #include "snow_shot/storage/applicationstorage.h"
 #include "snow_shot/storage/capturehistoryocrindex.h"
 #include "snow_shot/storage/capturehistoryrepository.h"
+#include "snow_shot/storage/configurationstore.h"
 #include "snow_shot/storage/settingsadapters.h"
 
 #include "antd_icons.h"
@@ -44,6 +45,7 @@
 #include "widgets/segmented.h"
 #include "widgets/select.h"
 #include "widgets/scroll_area.h"
+#include "widgets/switch.h"
 
 #include <QAction>
 #include <QBoxLayout>
@@ -52,10 +54,14 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QEvent>
+#include <QFile>
+#include <QFileInfo>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QHideEvent>
+#include <QJsonValue>
 #include <QLabel>
 #include <QSignalBlocker>
 #include <QPalette>
@@ -210,6 +216,63 @@ QString formattedBytes(qint64 bytes) {
     }
     return ScreenshotHistoryPageWidget::tr("%1 MB").arg(
         static_cast<double>(bytes) / (1024.0 * 1024.0), 0, 'f', 1);
+}
+
+bool isManagedScreenshotExtension(const QString& suffix) {
+    const QString lower = suffix.toLower();
+    return lower == QStringLiteral("png") || lower == QStringLiteral("jpg") ||
+           lower == QStringLiteral("jpeg") || lower == QStringLiteral("webp") ||
+           lower == QStringLiteral("bmp") || lower == QStringLiteral("avif") ||
+           lower == QStringLiteral("jxl") || lower == QStringLiteral("gif");
+}
+
+QString resolvedScreenshotSaveDirectory() {
+    auto& appStorage = storage::ApplicationStorage::instance();
+    if (appStorage.isInitialized()) {
+        const QString configured =
+            appStorage.configuration().value(QStringLiteral("screenshot/image_save_directory"))
+                .toString()
+                .trimmed();
+        if (!configured.isEmpty()) {
+            return QDir::cleanPath(configured);
+        }
+    }
+    const QString appDir = QCoreApplication::applicationDirPath();
+    return appDir.isEmpty() ? QString{} : QDir::cleanPath(QDir(appDir).filePath(QStringLiteral("screenshots")));
+}
+
+QStringList collectExportedFilesByTime(const QString& directoryPath,
+                                       const std::optional<QDateTime>& olderThanUtc,
+                                       const QDate& startDate, const QDate& endDate) {
+    QStringList matched;
+    if (directoryPath.isEmpty() || !QDir(directoryPath).exists()) {
+        return matched;
+    }
+    QDirIterator it(directoryPath, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString filePath = it.next();
+        const QFileInfo info(filePath);
+        if (!isManagedScreenshotExtension(info.suffix())) {
+            continue;
+        }
+        const QDateTime modifiedUtc = info.lastModified().toUTC();
+        if (!modifiedUtc.isValid()) {
+            continue;
+        }
+        if (olderThanUtc.has_value()) {
+            if (modifiedUtc < *olderThanUtc) {
+                matched.push_back(filePath);
+            }
+        } else {
+            const QDate localDate = modifiedUtc.toLocalTime().date();
+            const bool afterStart = !startDate.isValid() || localDate >= startDate;
+            const bool beforeEnd = !endDate.isValid() || localDate <= endDate;
+            if ((startDate.isValid() || endDate.isValid()) && afterStart && beforeEnd) {
+                matched.push_back(filePath);
+            }
+        }
+    }
+    return matched;
 }
 
 class ApplicationStorageHistoryDataSource final : public ScreenshotHistoryPageDataSource {
@@ -1082,9 +1145,36 @@ ScreenshotHistoryPageWidget::ScreenshotHistoryPageWidget(
     auto* actionsLayout = new QHBoxLayout(actions);
     actionsLayout->setContentsMargins(0, 0, 0, 0);
     actionsLayout->setSpacing(metric.marginXS);
+
+    auto* saveToggleHost = new QWidget(actions);
+    saveToggleHost->setObjectName(QStringLiteral("screenshotHistorySaveToggle"));
+    auto* saveToggleLayout = new QHBoxLayout(saveToggleHost);
+    saveToggleLayout->setContentsMargins(0, 0, metric.marginXXS, 0);
+    saveToggleLayout->setSpacing(metric.marginXXS);
+    m_saveEnabledLabel = new QLabel(saveToggleHost);
+    m_saveEnabledLabel->setObjectName(QStringLiteral("screenshotHistorySaveEnabledLabel"));
+    m_saveEnabledSwitch = new adqt::widgets::AdSwitch(saveToggleHost);
+    m_saveEnabledSwitch->setObjectName(QStringLiteral("screenshotHistorySaveEnabledSwitch"));
+    saveToggleLayout->addWidget(m_saveEnabledLabel, 0, Qt::AlignVCenter);
+    saveToggleLayout->addWidget(m_saveEnabledSwitch, 0, Qt::AlignVCenter);
+    actionsLayout->addWidget(saveToggleHost, 0, Qt::AlignVCenter);
+
     m_viewSwitch = new adqt::widgets::AdSegmented(actions);
     m_viewSwitch->setObjectName(QStringLiteral("screenshotHistoryViewMode"));
     actionsLayout->addWidget(m_viewSwitch, 0);
+
+    m_deleteByTimeButton = new adqt::widgets::AdButton(actions);
+    m_deleteByTimeButton->setObjectName(QStringLiteral("screenshotHistoryDeleteByTime"));
+    m_deleteByTimeButton->setButtonStyle(adqt::widgets::AdButton::ButtonStyle::Outline);
+    m_deleteByTimeButton->setAccentRole(adqt::widgets::AdButton::AccentRole::Danger);
+    m_deleteByTimeButton->setSizeClass(adqt::widgets::AdButton::SizeClass::Small);
+    m_deleteByTimeButton->setIconRef(outlined_icons::IconDelete());
+    actionsLayout->addWidget(m_deleteByTimeButton, 0, Qt::AlignVCenter);
+    new snow_shot::presentation::ActionPopupMenu(
+        m_deleteByTimeButton, [this] { return createDeleteByTimeMenu(); },
+        snow_shot::presentation::ActionPopupMenu::Placement::BottomRight,
+        snow_shot::presentation::ActionPopupMenu::Surface::Widget);
+
     m_deleteAllButton = new ThemedHeaderIconButton(metric, outlined_icons::IconDelete(), actions);
     m_deleteAllButton->setObjectName(QStringLiteral("screenshotHistoryDeleteAll"));
     m_deleteAllButton->setAccentRole(adqt::widgets::AdButton::AccentRole::Danger);
@@ -1253,6 +1343,30 @@ ScreenshotHistoryPageWidget::ScreenshotHistoryPageWidget(
 
     connect(m_viewSwitch, &adqt::widgets::AdSegmented::currentValueChanged, this,
             [this](const QVariant& value) { setViewMode(value.value<HistoryViewMode>()); });
+    connect(m_saveEnabledSwitch, &QAbstractButton::toggled, this, [](bool checked) {
+        auto& appStorage = storage::ApplicationStorage::instance();
+        if (!appStorage.isInitialized()) {
+            return;
+        }
+        const QString key = QStringLiteral("capture_history/retention_mode");
+        const QString currentMode = appStorage.configuration().value(key).toString();
+        const QString nextMode =
+            checked ? (currentMode == QStringLiteral("results_only") ? QStringLiteral("results_only")
+                                                                     : QStringLiteral("full"))
+                    : QStringLiteral("disabled");
+        if (currentMode != nextMode) {
+            static_cast<void>(appStorage.configuration().setValue(key, nextMode));
+        }
+    });
+    if (storage.isInitialized()) {
+        connect(&storage.configuration(), &storage::ConfigurationStore::valueChanged, this,
+                [this](const QString& key, const QJsonValue&) {
+                    if (key == QStringLiteral("capture_history/retention_mode")) {
+                        syncSaveEnabledSwitch();
+                    }
+                });
+    }
+    syncSaveEnabledSwitch();
     const auto filterChanged = [this] {
         clearSelection();
         rebuildFilteredRecords(true);
@@ -1983,6 +2097,156 @@ void ScreenshotHistoryPageWidget::updateSelectionBar() {
     updateBatchActions();
 }
 
+void ScreenshotHistoryPageWidget::syncSaveEnabledSwitch() {
+    if (m_saveEnabledSwitch == nullptr) {
+        return;
+    }
+    auto& appStorage = storage::ApplicationStorage::instance();
+    const bool enabled =
+        !appStorage.isInitialized() ||
+        appStorage.configuration()
+                .value(QStringLiteral("capture_history/retention_mode"))
+                .toString() != QStringLiteral("disabled");
+    const QSignalBlocker blocker(m_saveEnabledSwitch);
+    m_saveEnabledSwitch->setChecked(enabled);
+}
+
+adqt::widgets::AdContextMenu* ScreenshotHistoryPageWidget::createDeleteByTimeMenu() {
+    auto* menu = new adqt::widgets::AdContextMenu(this);
+    menu->setObjectName(QStringLiteral("screenshotHistoryDeleteByTimeMenu"));
+    const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+    const auto dateFilter = history_page::currentFilter(nullptr, m_dateRangeFilter);
+    const bool hasDateRange = dateFilter.start.isValid() || dateFilter.end.isValid();
+    const QString saveDir = resolvedScreenshotSaveDirectory();
+
+    const auto countMatches = [&](TimeDeletePreset preset) {
+        int count = 0;
+        if (preset == TimeDeletePreset::SelectedRange) {
+            if (!hasDateRange) {
+                return 0;
+            }
+            for (const auto& record : std::as_const(m_records)) {
+                if (dateFilter.matches(QVariant{}, record.createdUtc)) {
+                    ++count;
+                }
+            }
+            count += static_cast<int>(
+                collectExportedFilesByTime(saveDir, std::nullopt, dateFilter.start, dateFilter.end)
+                    .size());
+            return count;
+        }
+        const qint64 days = preset == TimeDeletePreset::OlderThan1Day    ? 1
+                            : preset == TimeDeletePreset::OlderThan3Days ? 3
+                            : preset == TimeDeletePreset::OlderThan7Days ? 7
+                                                                         : 30;
+        const QDateTime cutoffUtc = nowUtc.addDays(-days);
+        for (const auto& record : std::as_const(m_records)) {
+            if (record.createdUtc.isValid() && record.createdUtc < cutoffUtc) {
+                ++count;
+            }
+        }
+        count +=
+            static_cast<int>(collectExportedFilesByTime(saveDir, cutoffUtc, {}, {}).size());
+        return count;
+    };
+
+    const auto addPreset = [&](TimeDeletePreset preset, const QString& label, bool enabled) {
+        QAction* act = menu->addItem(label, outlined_icons::IconDelete());
+        act->setEnabled(enabled);
+        connect(act, &QAction::triggered, this, [this, preset] {
+            QTimer::singleShot(0, this, [this, preset] { confirmTimeDeletion(preset); });
+        });
+    };
+
+    const int rangeCount = countMatches(TimeDeletePreset::SelectedRange);
+    addPreset(TimeDeletePreset::SelectedRange,
+              hasDateRange ? tr("Delete selected date range (%1)").arg(rangeCount)
+                           : tr("Delete selected date range (pick dates first)"),
+              hasDateRange && rangeCount > 0);
+    menu->addSeparator();
+    const int d1 = countMatches(TimeDeletePreset::OlderThan1Day);
+    addPreset(TimeDeletePreset::OlderThan1Day, tr("Delete older than 24 hours (%1)").arg(d1),
+              d1 > 0);
+    const int d3 = countMatches(TimeDeletePreset::OlderThan3Days);
+    addPreset(TimeDeletePreset::OlderThan3Days, tr("Delete older than 3 days (%1)").arg(d3),
+              d3 > 0);
+    const int d7 = countMatches(TimeDeletePreset::OlderThan7Days);
+    addPreset(TimeDeletePreset::OlderThan7Days, tr("Delete older than 7 days (%1)").arg(d7),
+              d7 > 0);
+    const int d30 = countMatches(TimeDeletePreset::OlderThan30Days);
+    addPreset(TimeDeletePreset::OlderThan30Days, tr("Delete older than 30 days (%1)").arg(d30),
+              d30 > 0);
+    return menu;
+}
+
+void ScreenshotHistoryPageWidget::confirmTimeDeletion(TimeDeletePreset preset) {
+    if (!m_active || !m_dataSource || m_deleteModal) {
+        return;
+    }
+    dismissDeletion();
+    PendingDeletion request{DeleteScope::TimeRange, {}, {}, {}, false};
+    const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+    const QString saveDir = resolvedScreenshotSaveDirectory();
+
+    if (preset == TimeDeletePreset::SelectedRange) {
+        const auto dateFilter = history_page::currentFilter(nullptr, m_dateRangeFilter);
+        if (!dateFilter.start.isValid() && !dateFilter.end.isValid()) {
+            return;
+        }
+        for (const auto& record : std::as_const(m_records)) {
+            if (dateFilter.matches(QVariant{}, record.createdUtc)) {
+                request.ids.append(record.id);
+                request.includesFavorites |= record.favorite;
+            }
+        }
+        request.exportedFiles =
+            collectExportedFilesByTime(saveDir, std::nullopt, dateFilter.start, dateFilter.end);
+        const QString startText = dateFilter.start.isValid()
+                                      ? dateFilter.start.toString(QStringLiteral("yyyy-MM-dd"))
+                                      : QStringLiteral("…");
+        const QString endText = dateFilter.end.isValid()
+                                    ? dateFilter.end.toString(QStringLiteral("yyyy-MM-dd"))
+                                    : QStringLiteral("…");
+        request.timeRangeDescription = tr("Date range: %1 to %2").arg(startText, endText);
+    } else {
+        const qint64 days = preset == TimeDeletePreset::OlderThan1Day    ? 1
+                            : preset == TimeDeletePreset::OlderThan3Days ? 3
+                            : preset == TimeDeletePreset::OlderThan7Days ? 7
+                                                                         : 30;
+        const QDateTime cutoffUtc = nowUtc.addDays(-days);
+        for (const auto& record : std::as_const(m_records)) {
+            if (record.createdUtc.isValid() && record.createdUtc < cutoffUtc) {
+                request.ids.append(record.id);
+                request.includesFavorites |= record.favorite;
+            }
+        }
+        request.exportedFiles = collectExportedFilesByTime(saveDir, cutoffUtc, {}, {});
+        request.timeRangeDescription =
+            preset == TimeDeletePreset::OlderThan1Day
+                ? tr("Screenshots older than 24 hours")
+                : tr("Screenshots older than %1 days").arg(days);
+    }
+
+    if (request.ids.isEmpty() && request.exportedFiles.isEmpty()) {
+        return;
+    }
+
+    m_pendingDeletion = std::move(request);
+    m_deleteModal =
+        history_page::createDeleteModal(this, QStringLiteral("screenshotHistoryDeleteModal"));
+    updateDeletePrompt();
+    connect(m_deleteModal, &adqt::widgets::AdModal::finished, this,
+            [this](adqt::widgets::AdModal::DialogCode result) {
+                m_deleteModal.clear();
+                if (result == adqt::widgets::AdModal::DialogCode::Accepted) {
+                    acceptDeletion(DeleteScope::TimeRange);
+                } else {
+                    m_pendingDeletion.reset();
+                }
+            });
+    m_deleteModal->open();
+}
+
 void ScreenshotHistoryPageWidget::confirmDeletion(DeleteScope scope, const QString& id) {
     if (!m_active || !m_dataSource || m_deleteModal)
         return;
@@ -2054,6 +2318,24 @@ void ScreenshotHistoryPageWidget::updateDeletePrompt() {
                          "important content.");
         prompt.accept = tr("Delete all");
         break;
+    case DeleteScope::TimeRange: {
+        const int historyCount = static_cast<int>(m_pendingDeletion->ids.size());
+        const int fileCount = static_cast<int>(m_pendingDeletion->exportedFiles.size());
+        const int totalCount = historyCount + fileCount;
+        prompt.title = tr("Delete %n screenshot(s) by time?", nullptr, totalCount);
+        QString detail =
+            tr("%1 · %2 history item(s) and %3 saved file(s) will be permanently deleted.")
+                .arg(m_pendingDeletion->timeRangeDescription)
+                .arg(historyCount)
+                .arg(fileCount);
+        if (m_pendingDeletion->includesFavorites) {
+            detail.append(QLatin1Char('\n'));
+            detail.append(tr("Includes favorites with important content. This cannot be undone."));
+        }
+        prompt.body = detail;
+        prompt.accept = tr("Delete");
+        break;
+    }
     }
     history_page::setDeletePrompt(nullptr, m_deleteModal, prompt);
 }
@@ -2067,6 +2349,22 @@ void ScreenshotHistoryPageWidget::acceptDeletion(DeleteScope scope) {
         m_deleteAllButton->setEnabled(false);
         if (!m_dataSource->requestClear(m_revision))
             updateHeader();
+    } else if (scope == DeleteScope::TimeRange) {
+        int removedFiles = 0;
+        for (const QString& filePath : std::as_const(request->exportedFiles)) {
+            if (QFile::remove(filePath)) {
+                ++removedFiles;
+            }
+        }
+        if (!request->ids.isEmpty()) {
+            static_cast<void>(m_dataSource->requestRemove(request->ids, m_revision));
+            clearSelection();
+        }
+        const int totalRemoved = static_cast<int>(request->ids.size()) + removedFiles;
+        adqt::widgets::AdMessage::Request msg;
+        msg.key = QStringLiteral("screenshotHistoryTimeDeleteDone");
+        msg.content = tr("Deleted %n screenshot(s)", nullptr, totalRemoved);
+        adqt::widgets::AdMessageService::success(std::move(msg), window());
     } else if (m_dataSource->requestRemove(request->ids, m_revision) &&
                scope == DeleteScope::Selection) {
         clearSelection();
@@ -2092,6 +2390,10 @@ void ScreenshotHistoryPageWidget::updateHeader() {
         m_dataSource != nullptr && status.writeAvailable && !status.historyClearing;
     m_deleteAllButton->setEnabled(canClear);
     m_deleteAllConfirmation->setEnabled(canClear);
+    if (m_deleteByTimeButton != nullptr) {
+        m_deleteByTimeButton->setEnabled(canClear);
+    }
+    syncSaveEnabledSwitch();
     updateSelectionBar();
 }
 
@@ -2153,6 +2455,22 @@ void ScreenshotHistoryPageWidget::retranslateUi() {
                                                 tr("Cancel"));
     m_deleteAllButton->setToolTip(tr("Delete all history"));
     m_deleteAllButton->setAccessibleName(tr("Delete all history"));
+    if (m_saveEnabledLabel != nullptr) {
+        m_saveEnabledLabel->setText(tr("Save screenshots"));
+        m_saveEnabledLabel->setToolTip(
+            tr("Turn screenshot saving on or off (stored in the installation folder)"));
+    }
+    if (m_saveEnabledSwitch != nullptr) {
+        m_saveEnabledSwitch->setAccessibleName(tr("Save screenshots"));
+        m_saveEnabledSwitch->setToolTip(
+            tr("Turn screenshot saving on or off (stored in the installation folder)"));
+    }
+    if (m_deleteByTimeButton != nullptr) {
+        m_deleteByTimeButton->setText(tr("Delete by time"));
+        m_deleteByTimeButton->setToolTip(
+            tr("Batch delete screenshots by selected date range or age"));
+        m_deleteByTimeButton->setAccessibleName(tr("Delete by time"));
+    }
     m_refreshButton->setToolTip(tr("Refresh history"));
     m_refreshButton->setAccessibleName(tr("Refresh history"));
     m_deleteAllConfirmation->setText(tr("Delete all screenshot history?"));
@@ -2178,6 +2496,14 @@ void ScreenshotHistoryPageWidget::applyTheme(const styles::ThemeColorScheme& sch
 
     history_page::applyTextTheme(
         {m_titleLabel, m_countLabel, m_selectionSummary, m_emptyTitle, m_emptyDescription}, scheme);
+    if (m_saveEnabledLabel != nullptr) {
+        QFont labelFont = m_saveEnabledLabel->font();
+        labelFont.setPixelSize(scheme.metricAlias.fontSizeSM);
+        m_saveEnabledLabel->setFont(labelFont);
+        QPalette labelPalette = m_saveEnabledLabel->palette();
+        labelPalette.setColor(QPalette::WindowText, scheme.map.colorTextSecondary);
+        m_saveEnabledLabel->setPalette(labelPalette);
+    }
     if (auto* selectionPanel = dynamic_cast<HistorySelectionBar*>(m_selectionPanel);
         selectionPanel != nullptr) {
         selectionPanel->applyTheme(scheme);

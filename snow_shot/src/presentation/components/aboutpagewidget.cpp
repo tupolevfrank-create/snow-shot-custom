@@ -168,6 +168,7 @@ struct AboutPageWidget::Ui {
     std::array<AdButton*, 4> resources{};
     QLabel* linkError = nullptr;
     QBoxLayout* policyLayout = nullptr;
+    QLabel* basedOn = nullptr;
     QLabel* license = nullptr;
     int resourceColumns = 0;
 };
@@ -233,6 +234,9 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
     m_ui->releaseNotes->hide();
     m_ui->versionLayout->addWidget(m_ui->releaseNotes, 0, Qt::AlignCenter);
     layout->addLayout(m_ui->versionLayout);
+    m_ui->basedOn = aboutLabel(QStringLiteral("aboutBasedOn"), content);
+    m_ui->basedOn->setAlignment(Qt::AlignCenter);
+    layout->addWidget(m_ui->basedOn);
 
     // Updater UI is disabled in this custom offline build.
     Q_UNUSED(updates);
@@ -423,8 +427,12 @@ void AboutPageWidget::applyTheme(const styles::ThemeColorScheme& scheme) {
     m_ui->copyButton->setIconSize(iconSize);
     m_ui->versionNumber->setSpacing(metric.paddingXXS);
     m_ui->versionLayout->setSpacing(metric.paddingXXS);
-    m_ui->versionLayout->setContentsMargins(0, 0, 0,
-                                            m_ui->updates ? metric.padding : metric.paddingXL);
+    m_ui->versionLayout->setContentsMargins(0, 0, 0, metric.paddingXS);
+    if (m_ui->basedOn) {
+        styleAboutLabel(m_ui->basedOn, metric.fontSizeSM, QFont::Normal, colors.colorTextSecondary);
+        m_ui->basedOn->setContentsMargins(0, 0, 0,
+                                          m_ui->updates ? metric.padding : metric.paddingXL);
+    }
     m_ui->versionDivider->setFixedHeight(metric.fontSizeSM);
     AdDivider::ComponentTokens divider;
     divider.colors.splitColor = colors.colorSplit;
@@ -507,11 +515,13 @@ void AboutPageWidget::retranslateUi() {
     const bool hasVersion = !m_version.trimmed().isEmpty();
     setAccessibleName(snow_shot::app::edition::isMini
                           ? tr("About %1").arg(snow_shot::app::edition::productName())
-                          : tr("About Snow Shot"));
-    m_ui->productName->setAccessibleName(snow_shot::app::edition::productName());
+                          : tr("About PrismShot"));
+    m_ui->productName->setAccessibleName(snow_shot::app::edition::isMini
+                                             ? snow_shot::app::edition::productName()
+                                             : QStringLiteral("PrismShot"));
     m_ui->logo->setAccessibleName(snow_shot::app::edition::isMini
                                       ? tr("%1 logo").arg(snow_shot::app::edition::productName())
-                                      : tr("Snow Shot logo"));
+                                      : tr("PrismShot logo"));
     m_ui->versionPrefix->setText(tr("Version"));
     m_ui->versionValue->setText(hasVersion ? m_version : tr("Unavailable"));
     m_ui->versionValue->setAccessibleName(
@@ -522,8 +532,12 @@ void AboutPageWidget::retranslateUi() {
     m_ui->previewBadge->setVisible(prerelease.match(m_version).hasMatch());
     m_ui->copyButton->setEnabled(hasVersion);
     refreshCopyButton();
+    if (m_ui->basedOn) {
+        m_ui->basedOn->setText(tr("Based on Snow Shot"));
+    }
     m_ui->license->setText(tr("Custom Offline Edition · Local Build"));
-    m_ui->license->setToolTip(tr("Local customized offline screenshot utility"));
+    m_ui->license->setToolTip(
+        tr("PrismShot · Local customized offline screenshot utility based on Snow Shot"));
     m_ui->license->setAccessibleDescription(m_ui->license->toolTip());
     refreshLinkError();
     if (m_ui->updateProgress) {

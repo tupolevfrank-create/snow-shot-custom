@@ -702,6 +702,10 @@
             <translation>GitHub token</translation>
         </message>
         <message>
+            <source>Leave blank to use &lt;installDir&gt;/screenshots/archive</source>
+            <translation>Leave blank to use &lt;installDir&gt;/screenshots/archive</translation>
+        </message>
+        <message>
             <source>Leave blank to use Pictures/SnowShotArchive</source>
             <translation>Leave blank to use Pictures/SnowShotArchive</translation>
         </message>
@@ -7229,9 +7233,9 @@ Unavailable: %2</translation>
         <message numerus="yes">
             <source>%1 credits</source>
             <translation>
-            <numerusform>%1 credit</numerusform>
-            <numerusform>%1 credits</numerusform>
-        </translation>
+                <numerusform>%1 credit</numerusform>
+                <numerusform>%1 credits</numerusform>
+            </translation>
         </message>
         <message>
             <source>Confirm your password</source>

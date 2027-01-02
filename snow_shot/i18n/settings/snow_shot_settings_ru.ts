@@ -702,6 +702,10 @@
             <translation>Токен GitHub</translation>
         </message>
         <message>
+            <source>Leave blank to use &lt;installDir&gt;/screenshots/archive</source>
+            <translation>Оставьте пустым для &lt;папка установки&gt;/screenshots/archive</translation>
+        </message>
+        <message>
             <source>Leave blank to use Pictures/SnowShotArchive</source>
             <translation>Оставьте пустым для Pictures/SnowShotArchive</translation>
         </message>
@@ -7229,10 +7233,10 @@ Unavailable: %2</source>
         <message numerus="yes">
             <source>%1 credits</source>
             <translation>
-            <numerusform>%1 кредит</numerusform>
-            <numerusform>%1 кредита</numerusform>
-            <numerusform>%1 кредитов</numerusform>
-        </translation>
+                <numerusform>%1 кредит</numerusform>
+                <numerusform>%1 кредита</numerusform>
+                <numerusform>%1 кредитов</numerusform>
+            </translation>
         </message>
         <message>
             <source>Confirm your password</source>

@@ -1844,6 +1844,10 @@ Files:
             <translation>%1 МБ</translation>
         </message>
         <message>
+            <source>%1 · %2 history item(s) and %3 saved file(s) will be permanently deleted.</source>
+            <translation>%1 · Будут безвозвратно удалены %2 записей истории и %3 сохранённых файлов.</translation>
+        </message>
+        <message>
             <source>%1-%2 of %3</source>
             <translation>%1–%2 из %3</translation>
         </message>
@@ -1866,6 +1870,10 @@ Files:
         <message>
             <source>Batch actions</source>
             <translation>Массовые действия</translation>
+        </message>
+        <message>
+            <source>Batch delete screenshots by selected date range or age</source>
+            <translation>Пакетное удаление снимков по диапазону дат или возрасту</translation>
         </message>
         <message>
             <source>Bulk actions for selected screenshot history entries</source>
@@ -1908,8 +1916,20 @@ Files:
             <translation>Текущий монитор</translation>
         </message>
         <message>
+            <source>Date range: %1 to %2</source>
+            <translation>Период: с %1 по %2</translation>
+        </message>
+        <message>
             <source>Delete</source>
             <translation>Удалить</translation>
+        </message>
+        <message numerus="yes">
+            <source>Delete %n screenshot(s) by time?</source>
+            <translation>
+                <numerusform>Удалить %n снимок по времени?</numerusform>
+                <numerusform>Удалить %n снимка по времени?</numerusform>
+                <numerusform>Удалить %n снимков по времени?</numerusform>
+            </translation>
         </message>
         <message numerus="yes">
             <source>Delete %n selected item(s)?</source>
@@ -1932,8 +1952,44 @@ Files:
             <translation>Удалить всю историю скриншотов?</translation>
         </message>
         <message>
+            <source>Delete by time</source>
+            <translation>Удалить по времени</translation>
+        </message>
+        <message>
+            <source>Delete older than 24 hours (%1)</source>
+            <translation>Удалить старше 24 часов (%1)</translation>
+        </message>
+        <message>
+            <source>Delete older than 3 days (%1)</source>
+            <translation>Удалить старше 3 дней (%1)</translation>
+        </message>
+        <message>
+            <source>Delete older than 30 days (%1)</source>
+            <translation>Удалить старше 30 дней (%1)</translation>
+        </message>
+        <message>
+            <source>Delete older than 7 days (%1)</source>
+            <translation>Удалить старше 7 дней (%1)</translation>
+        </message>
+        <message>
+            <source>Delete selected date range (%1)</source>
+            <translation>Удалить за выбранный период (%1)</translation>
+        </message>
+        <message>
+            <source>Delete selected date range (pick dates first)</source>
+            <translation>Удалить за выбранный период (сначала выберите даты)</translation>
+        </message>
+        <message>
             <source>Delete selected history entries</source>
             <translation>Удалить выбранные записи истории</translation>
+        </message>
+        <message numerus="yes">
+            <source>Deleted %n screenshot(s)</source>
+            <translation>
+                <numerusform>Удалён %n снимок</numerusform>
+                <numerusform>Удалено %n снимка</numerusform>
+                <numerusform>Удалено %n снимков</numerusform>
+            </translation>
         </message>
         <message>
             <source>Deselect all</source>
@@ -1964,6 +2020,10 @@ Files:
             <translation>Редактирование изображения</translation>
         </message>
         <message>
+            <source>Includes favorites with important content. This cannot be undone.</source>
+            <translation>Включает избранные элементы. Это действие нельзя отменить.</translation>
+        </message>
+        <message>
             <source>Last screenshot selection</source>
             <translation>Область последнего скриншота</translation>
         </message>
@@ -1992,12 +2052,24 @@ Files:
             <translation>Сохранить как файл</translation>
         </message>
         <message>
+            <source>Save screenshots</source>
+            <translation>Сохранять снимки</translation>
+        </message>
+        <message>
             <source>Screenshot history</source>
             <translation>История скриншотов</translation>
         </message>
         <message>
             <source>Screenshot preview</source>
             <translation>Просмотр снимка экрана</translation>
+        </message>
+        <message>
+            <source>Screenshots older than %1 days</source>
+            <translation>Снимки старше %1 дн.</translation>
+        </message>
+        <message>
+            <source>Screenshots older than 24 hours</source>
+            <translation>Снимки старше 24 часов</translation>
         </message>
         <message>
             <source>Search text in screenshots</source>
@@ -2050,6 +2122,10 @@ Files:
         <message>
             <source>This will permanently delete all screenshots, including favorites with important content.</source>
             <translation>Все снимки экрана будут удалены безвозвратно, включая избранные снимки с важной информацией.</translation>
+        </message>
+        <message>
+            <source>Turn screenshot saving on or off (stored in the installation folder)</source>
+            <translation>Включить или отключить сохранение снимков (в папке установки)</translation>
         </message>
     </context>
     <context>
