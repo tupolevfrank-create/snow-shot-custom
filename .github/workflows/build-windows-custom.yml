@@ -66,6 +66,20 @@ jobs:
             [IO.File]::WriteAllBytes($_.FullName, [Text.Encoding]::UTF8.GetBytes($text))
           }
 
+      - name: Patch deprecated Atomic::fetch_update in snow-draw-engine submodule for Rust 1.98+
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath "snow-draw-engine") {
+            Get-ChildItem -Path "snow-draw-engine" -Filter "*.rs" -Recurse | ForEach-Object {
+              $txt = Get-Content -LiteralPath $_.FullName -Raw
+              $fixed = $txt -replace '\.fetch_update\(', '.try_update('
+              if ($fixed -ne $txt) {
+                Set-Content -LiteralPath $_.FullName -Value $fixed -NoNewline -Encoding utf8
+                Write-Host "Patched fetch_update -> try_update in $($_.FullName)"
+              }
+            }
+          }
+
       - name: Ensure CMake 4.2.3+
         shell: pwsh
         run: |
