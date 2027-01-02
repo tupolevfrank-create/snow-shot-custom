@@ -60,27 +60,35 @@ jobs:
       - name: "[10%] Normalize patches & patch submodule for Rust 1.98+"
         shell: pwsh
         run: |
-          Write-Host "=== [10%] Preparing patches and submodule compatibility ==="
-          Get-ChildItem -Path "cmake\vcpkg-overlay-ports" -Filter "*.patch" -Recurse | ForEach-Object {
-            $bytes = [IO.File]::ReadAllBytes($_.FullName)
+          Write-Host "=== [10%] (Block 0%) Preparing patches and submodule compatibility ==="
+          $patches = @(Get-ChildItem -Path "cmake\vcpkg-overlay-ports" -Filter "*.patch" -Recurse)
+          $pIdx = 0
+          foreach ($f in $patches) {
+            $pIdx++
+            $bytes = [IO.File]::ReadAllBytes($f.FullName)
             $text = [Text.Encoding]::UTF8.GetString($bytes).Replace("`r`n", "`n")
-            [IO.File]::WriteAllBytes($_.FullName, [Text.Encoding]::UTF8.GetBytes($text))
+            [IO.File]::WriteAllBytes($f.FullName, [Text.Encoding]::UTF8.GetBytes($text))
           }
+          Write-Host "=== [10%] (Block 50%: 1/2) Normalized $pIdx/$($patches.Count) patch files to LF ==="
           if (Test-Path -LiteralPath "snow-draw-engine") {
-            Get-ChildItem -Path "snow-draw-engine" -Filter "*.rs" -Recurse | ForEach-Object {
-              $txt = Get-Content -LiteralPath $_.FullName -Raw
+            $rsFiles = @(Get-ChildItem -Path "snow-draw-engine" -Filter "*.rs" -Recurse)
+            $patchedCount = 0
+            foreach ($f in $rsFiles) {
+              $txt = Get-Content -LiteralPath $f.FullName -Raw
               $fixed = $txt -replace '\.fetch_update\(', '.try_update('
               if ($fixed -ne $txt) {
-                Set-Content -LiteralPath $_.FullName -Value $fixed -NoNewline -Encoding utf8
-                Write-Host "Patched fetch_update -> try_update in $($_.FullName)"
+                Set-Content -LiteralPath $f.FullName -Value $fixed -NoNewline -Encoding utf8
+                $patchedCount++
+                Write-Host "Patched fetch_update -> try_update in $($f.FullName)"
               }
             }
+            Write-Host "=== [10%] (Block 100%: 2/2) Checked $($rsFiles.Count) submodule Rust files ($patchedCount patched) ==="
           }
 
       - name: "[15%] Ensure CMake 4.2.3+"
         shell: pwsh
         run: |
-          Write-Host "=== [15%] Checking CMake version ==="
+          Write-Host "=== [15%] (Block 0%) Checking CMake version ==="
           $needInstall = $true
           $cmakeCmd = Get-Command cmake -ErrorAction SilentlyContinue
           if ($cmakeCmd) {
@@ -93,14 +101,18 @@ jobs:
             }
           }
           if ($needInstall) {
+            Write-Host "=== [15%] (Block 33%) Downloading CMake 4.2.3 ==="
             $ver = "4.2.3"
             $zip = Join-Path $env:RUNNER_TEMP "cmake-$ver-windows-x86_64.zip"
             $dst = Join-Path $env:RUNNER_TEMP "cmake-$ver"
             Invoke-WebRequest -Uri "https://github.com/Kitware/CMake/releases/download/v$ver/cmake-$ver-windows-x86_64.zip" -OutFile $zip
+            Write-Host "=== [15%] (Block 66%) Extracting CMake $ver ==="
             Expand-Archive -Path $zip -DestinationPath $dst -Force
             $bin = Join-Path $dst "cmake-$ver-windows-x86_64\bin"
             $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-            Write-Host "Installed CMake $ver to $bin"
+            Write-Host "=== [15%] (Block 100%) Installed CMake $ver to $bin ==="
+          } else {
+            Write-Host "=== [15%] (Block 100%) Preinstalled CMake meets requirement ==="
           }
 
       - name: "[20%] Install Rust toolchain"
@@ -119,7 +131,7 @@ jobs:
       - name: "[30%] Verify or install Qt 6.12.0 (MSVC x64)"
         shell: pwsh
         run: |
-          Write-Host "=== [30%] Verifying Qt 6.12.0 ==="
+          Write-Host "=== [30%] (Block 0%) Verifying Qt 6.12.0 ==="
           $ErrorActionPreference = "Stop"
           $qtPrefix = "C:\Qt\6.12.0\msvc2022_64"
           $qtConfig = Join-Path $qtPrefix "lib\cmake\Qt6\Qt6Config.cmake"
@@ -136,10 +148,13 @@ jobs:
               "qt.qt6.6120.win64_msvc2022_64/${ver}qttranslations-$suffix",
               "qt.qt6.6120.addons.qtimageformats.win64_msvc2022_64/${ver}qtimageformats-$suffix"
             )
+            $aIdx = 0
             foreach ($rel in $archives) {
+              $aIdx++
+              $aPct = [int](($aIdx - 1) * 70 / $archives.Count)
               $url = "$base/$rel"
               $local = Join-Path $env:RUNNER_TEMP ([IO.Path]::GetFileName($rel))
-              Write-Host "Downloading $url"
+              Write-Host "=== [30%] (Block $aPct%: archive $aIdx/$($archives.Count)) Downloading $([IO.Path]::GetFileName($rel)) ==="
               & curl.exe -fSL --retry 3 --retry-delay 5 -o $local $url
               if ($LASTEXITCODE -ne 0) { throw "Failed to download $url" }
               & 7z x $local "-o$qtPrefix" -y | Out-Null
@@ -152,11 +167,15 @@ jobs:
             $qtConfPath = Join-Path $qtPrefix "bin\qt.conf"
             Set-Content -LiteralPath $qtConfPath -Value "[Paths]`nPrefix=..`n" -Encoding Ascii
           }
-          Write-Host "Qt 6.12.0 ready at: $qtPrefix"
-          foreach ($t in @("moc.exe", "rcc.exe", "uic.exe", "lrelease.exe", "lupdate.exe")) {
+          Write-Host "=== [30%] (Block 70%) Qt 6.12.0 ready at: $qtPrefix ==="
+          $tools = @("moc.exe", "rcc.exe", "uic.exe", "lrelease.exe", "lupdate.exe")
+          $tIdx = 0
+          foreach ($t in $tools) {
+            $tIdx++
+            $tPct = 70 + [int]($tIdx * 30 / $tools.Count)
             $opt = if ($t -in @("lrelease.exe", "lupdate.exe")) { "-version" } else { "-v" }
             $out = & (Join-Path $qtPrefix "bin\$t") $opt 2>&1 | Out-String
-            Write-Host "$t -> $($out.Trim())"
+            Write-Host "=== [30%] (Block $tPct%: tool $tIdx/$($tools.Count)) $t -> $($out.Trim()) ==="
             if ($LASTEXITCODE -ne 0) { throw "Qt host tool failed: $t" }
           }
           "QT_PREFIX=$qtPrefix" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -193,7 +212,7 @@ jobs:
       - name: "[45%] Bootstrap vcpkg and Rust toolchains"
         shell: pwsh
         run: |
-          Write-Host "=== [45%] Bootstrapping vcpkg & Rust toolchains ==="
+          Write-Host "=== [45%] (Block 0%: 1/2) Preparing vcpkg repository ==="
           if ((Test-Path ".tools\vcpkg\installed") -and -not (Test-Path ".tools\vcpkg\.git")) {
             $tmp = Join-Path $env:RUNNER_TEMP "vcpkg-installed-restore"
             if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
@@ -203,8 +222,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Failed to clone vcpkg" }
             Move-Item $tmp ".tools\vcpkg\installed" -Force
           }
+          Write-Host "=== [45%] (Block 40%: 2/2) Running bootstrap.ps1 (vcpkg + Rust check) ==="
           $qtDir = Join-Path $env:QT_PREFIX "lib/cmake/Qt6"
           & .\scripts\bootstrap.ps1 -Architecture x64 -Preset $env:SNOW_PRESET -Qt6Dir $qtDir -VcpkgVariants Dynamic
+          Write-Host "=== [45%] (Block 100%) Bootstrap complete ==="
 
       - name: "[48%] Save vcpkg & Cargo registry caches"
         if: always() && steps.cache-deps.outputs.cache-hit != 'true'
@@ -221,9 +242,25 @@ jobs:
         shell: pwsh
         run: |
           $sw = [Diagnostics.Stopwatch]::StartNew()
-          Write-Host "=== [50%] Configuring & building snow_shot.exe (first uncached Rust build takes ~40-50m; cached takes ~8-12m) ==="
-          & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target snow_shot
-          Write-Host "=== [80%] snow_shot.exe built successfully in $([int]$sw.Elapsed.TotalMinutes)m $($sw.Elapsed.Seconds)s ==="
+          $projDone = 0
+          $estTotal = 80
+          Write-Host "=== [50%] (Block 0%) Configuring & building snow_shot.exe (cached Rust target expected: ~8-15m) ==="
+          & pwsh -NoProfile -Command "& .\scripts\build.ps1 -Preset '$env:SNOW_PRESET' -Target snow_shot" 2>&1 | ForEach-Object {
+            $line = "$_"
+            Write-Host $line
+            if ($line -match '-- Configuring done') {
+              Write-Host ">>> [54%] (Block 12%) CMake configure done ($(([int]$sw.Elapsed.TotalMinutes))m $($sw.Elapsed.Seconds)s)"
+            } elseif ($line -match '\.vcxproj\s*->') {
+              $projDone++
+              $blockPct = [Math]::Min(99, 12 + [int]($projDone * 87 / $estTotal))
+              $overallPct = [Math]::Min(79, 54 + [int]($projDone * 25 / $estTotal))
+              Write-Host ">>> [$overallPct%] (Block $blockPct%: $projDone/$estTotal targets, $([int]$sw.Elapsed.TotalMinutes)m $($sw.Elapsed.Seconds)s) Built target"
+            }
+          }
+          if ($LASTEXITCODE -ne 0) {
+            throw "snow_shot build failed with exit code $LASTEXITCODE"
+          }
+          Write-Host "=== [80%] (Block 100%) snow_shot.exe built successfully in $([int]$sw.Elapsed.TotalMinutes)m $($sw.Elapsed.Seconds)s ==="
 
       - name: "[82%] Save compiled Rust target cache (C:/sc)"
         if: always() && steps.cache-rust-target.outputs.cache-hit != 'true'
@@ -246,25 +283,41 @@ jobs:
           $i = 0
           foreach ($target in $targets) {
             $i++
-            $pct = 83 + [int](($i - 1) * 7 / $targets.Count)
-            Write-Host "=== [$pct%] Building test ($i/$($targets.Count)): $target ==="
+            $blockStart = [int](($i - 1) * 100 / $targets.Count)
+            $blockEnd = [int]($i * 100 / $targets.Count)
+            $overallStart = 83 + [int](($i - 1) * 7 / $targets.Count)
+            Write-Host "=== [$overallStart%] (Block $blockStart% -> $blockEnd%: $i/$($targets.Count)) Building $target ==="
             & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target $target
           }
-          Write-Host "=== [90%] All 5 custom test suites compiled ==="
+          Write-Host "=== [90%] (Block 100%: 5/5) All 5 custom test suites compiled ==="
 
-      - name: "[92%] Run 5 custom feature unit test suites"
+      - name: "[92% -> 95%] Run 5 custom feature unit test suites"
         if: env.SNOW_RUN_TESTS == 'true'
         shell: pwsh
         run: |
-          Write-Host "=== [92%] Running custom unit tests ==="
+          $tests = @(
+            "snow-shot-offline-recognition-tests",
+            "snow-shot-pinned-enhancements-tests",
+            "snow-shot-history-search-tests",
+            "snow-shot-post-capture-pipeline-tests",
+            "snow-shot-remaining-features-tests"
+          )
           $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
-          ctest --test-dir "build\$env:SNOW_PRESET" -C $config -R "snow-shot-(offline-recognition|pinned-enhancements|history-search|post-capture-pipeline|remaining-features)-tests" --output-on-failure
-          Write-Host "=== [95%] All 5 custom test suites passed ==="
+          $i = 0
+          foreach ($t in $tests) {
+            $i++
+            $blockPct = [int]($i * 100 / $tests.Count)
+            $overallPct = 92 + [int]($i * 3 / $tests.Count)
+            Write-Host "=== [$overallPct%] (Block $blockPct%: $i/$($tests.Count)) Running $t ==="
+            ctest --test-dir "build\$env:SNOW_PRESET" -C $config -R "^$t$" --output-on-failure
+            if ($LASTEXITCODE -ne 0) { throw "Test failed: $t" }
+          }
+          Write-Host "=== [95%] (Block 100%: 5/5) All 5 custom test suites passed ==="
 
-      - name: "[96%] Package portable Windows x64 build with Qt runtime"
+      - name: "[96% -> 99%] Package portable Windows x64 build with Qt runtime"
         shell: pwsh
         run: |
-          Write-Host "=== [96%] Packaging portable snow_shot.exe with Qt DLLs ==="
+          Write-Host "=== [96%] (Block 33%: 1/3) Staging build output files ==="
           $stage = Join-Path $env:RUNNER_TEMP "snow-shot-custom-win-x64"
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
@@ -273,14 +326,16 @@ jobs:
             throw "Build output directory not found: $binDir"
           }
           Copy-Item -Path "$binDir\*" -Destination $stage -Recurse -Force
+          Write-Host "=== [97%] (Block 66%: 2/3) Deploying Qt runtime DLLs via windeployqt ==="
           $windeployqt = Join-Path $env:QT_PREFIX "bin\windeployqt.exe"
           $exe = Join-Path $stage "snow_shot.exe"
           if ((Test-Path $windeployqt) -and (Test-Path $exe)) {
             $modeFlag = if ($config -eq 'Debug') { '--debug' } else { '--release' }
             & $windeployqt $modeFlag --no-compiler-runtime --no-translations $exe
           }
+          Write-Host "=== [99%] (Block 100%: 3/3) Copying offline model helper script ==="
           Copy-Item -Path "scripts\prepare-offline-latex-table-models.py" -Destination $stage -Force
-          Write-Host "=== [98%] Portable package staged at $stage ==="
+          Write-Host "=== [99%] Portable package staged at $stage ==="
 
       - name: "[100%] Upload Snow Shot Windows x64 artifact"
         uses: actions/upload-artifact@v4

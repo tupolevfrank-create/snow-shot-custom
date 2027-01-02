@@ -27,6 +27,7 @@
 #include <cstring>
 #include <limits>
 #include <mutex>
+#include <string>
 #include <utility>
 
 namespace snow_shot::presentation::ocr {
@@ -540,7 +541,7 @@ OnnxRuntimeLibrary::createSession(const QString& modelPath, int intraOpThreads,
         return nullptr;
     }
 
-    auto sessionImpl = std::make_unique<OnnxSession::Impl>();
+    std::unique_ptr<OnnxSession::Impl> sessionImpl(new OnnxSession::Impl());
     sessionImpl->runtime = m_impl;
     sessionImpl->session = session;
 

@@ -78,6 +78,7 @@ class OnnxRuntimeLibrary final {
     createSession(const QString& modelPath, int intraOpThreads, QString* error) const;
 
   private:
+    friend class OnnxSession;
     struct Impl;
     explicit OnnxRuntimeLibrary(std::shared_ptr<Impl> impl);
     std::shared_ptr<Impl> m_impl;

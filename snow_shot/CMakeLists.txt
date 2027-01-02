@@ -6631,7 +6631,7 @@ if(SNOW_SHOT_BUILD_TESTS)
     target_include_directories(snow-shot-offline-recognition-tests PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/include")
     target_link_libraries(snow-shot-offline-recognition-tests PRIVATE
-        Qt6::Widgets MINIZIP::minizip-ng)
+        Qt6::Widgets MINIZIP::minizip-ng snow_shot_latex_renderer)
     snow_shot_add_translations(snow-shot-offline-recognition-tests)
     snow_shot_import_offscreen_platform(snow-shot-offline-recognition-tests)
     add_test(NAME snow-shot-offline-recognition-tests
