@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 90
     env:
       SNOW_PRESET: ${{ inputs.preset || 'windows-msvc-performance' }}
-      SNOW_RUN_TESTS: ${{ inputs.run_tests != false && 'true' || 'false' }}
+      SNOW_RUN_TESTS: ${{ (github.event_name != 'workflow_dispatch' || inputs.run_tests != false) && 'true' || 'false' }}
       SNOW_RUST_CARGO_TARGET_DIR: C:/sc
     steps:
       - name: "[5%] Checkout repository and prepare patches"
@@ -210,6 +210,44 @@ jobs:
           restore-keys: |
             snow-shot-rust-target-v1-${{ env.SNOW_PRESET }}-
 
+      - name: "[40%] Restore C++ incremental build cache"
+        id: cache-cpp-build
+        uses: actions/cache/restore@v4
+        with:
+          path: build/${{ env.SNOW_PRESET }}
+          key: snow-shot-cpp-build-v1-${{ env.SNOW_PRESET }}-${{ github.sha }}
+          restore-keys: |
+            snow-shot-cpp-build-v1-${{ env.SNOW_PRESET }}-
+
+      - name: "[42%] Restore unchanged source timestamps for incremental C++ build"
+        shell: pwsh
+        run: |
+          $stateFile = "build\$env:SNOW_PRESET\.ci-file-state.json"
+          if (-not (Test-Path -LiteralPath $stateFile)) {
+            Write-Host "=== [42%] No previous C++ build cache state found; full C++ build will populate cache ==="
+            return
+          }
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $saved = Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json -AsHashtable
+          $sha = [Security.Cryptography.SHA256]::Create()
+          $restored = 0
+          $modified = 0
+          foreach ($rel in $saved.Keys) {
+            if (Test-Path -LiteralPath $rel -PathType Leaf) {
+              $bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $rel).Path)
+              $hash = [Convert]::ToHexString($sha.ComputeHash($bytes))
+              $entry = $saved[$rel]
+              if ($hash -eq $entry.h) {
+                [IO.File]::SetLastWriteTimeUtc((Resolve-Path -LiteralPath $rel).Path, [DateTime]::FromFileTimeUtc([Int64]$entry.t))
+                $restored++
+              } else {
+                $modified++
+              }
+            }
+          }
+          $sha.Dispose()
+          Write-Host "=== [42%] (Block 100%) Restored timestamps for $restored unchanged files ($modified modified) in $([int]$sw.Elapsed.TotalSeconds)s ==="
+
       - name: "[45%] Bootstrap vcpkg and Rust toolchains"
         shell: pwsh
         run: |
@@ -237,7 +275,7 @@ jobs:
             ~/AppData/Local/vcpkg/archives
             ~/.cargo/registry
             ~/.cargo/git
-          key: snow-shot-win-x64-v3-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1', 'cmake/vcpkg-overlay-ports/*/portfile.cmake') }}-${{ github.run_id }}
+          key: snow-shot-win-x64-v3-${{ hashFiles('vcpkg.json', 'snow-crates/Cargo.lock', 'scripts/bootstrap.ps1', 'cmake/vcpkg-overlay-ports/*/portfile.cmake') }}
 
       - name: "[50% -> 80%] Build Snow Shot executable (snow_shot.exe)"
         shell: pwsh
@@ -245,8 +283,8 @@ jobs:
           $sw = [Diagnostics.Stopwatch]::StartNew()
           $projDone = 0
           $estTotal = 80
-          Write-Host "=== [50%] (Block 0%) Configuring & building snow_shot.exe (cached Rust target expected: ~8-15m) ==="
-          & pwsh -NoProfile -Command "& .\scripts\build.ps1 -Preset '$env:SNOW_PRESET' -Target snow_shot" 2>&1 | ForEach-Object {
+          Write-Host "=== [50%] (Block 0%) Configuring & building snow_shot.exe ==="
+          & pwsh -NoProfile -Command "& .\scripts\build.ps1 -Preset '$env:SNOW_PRESET' -Target snow_shot -SkipBootstrap" 2>&1 | ForEach-Object {
             $line = "$_"
             Write-Host $line
             if ($line -match '-- Configuring done') {
@@ -268,7 +306,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: C:\sc
-          key: snow-shot-rust-target-v1-${{ env.SNOW_PRESET }}-${{ hashFiles('snow-crates/Cargo.lock', 'snow-crates/.cargo/config.toml') }}-${{ github.run_id }}
+          key: snow-shot-rust-target-v1-${{ env.SNOW_PRESET }}-${{ hashFiles('snow-crates/Cargo.lock', 'snow-crates/.cargo/config.toml') }}
 
       - name: "[83% -> 90%] Build 5 custom feature unit test suites"
         if: env.SNOW_RUN_TESTS == 'true'
@@ -288,38 +326,59 @@ jobs:
             $blockEnd = [int]($i * 100 / $targets.Count)
             $overallStart = 83 + [int](($i - 1) * 7 / $targets.Count)
             Write-Host "=== [$overallStart%] (Block $blockStart% -> $blockEnd%: $i/$($targets.Count)) Building $target ==="
-            & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target $target
+            & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target $target -SkipBootstrap
           }
           Write-Host "=== [90%] (Block 100%: 5/5) All 5 custom test suites compiled ==="
 
-      - name: "[92% -> 95%] Run 5 custom feature unit test suites"
+      - name: "[92% -> 95%] Run 5 custom feature unit test suites (detailed)"
         if: env.SNOW_RUN_TESTS == 'true'
         shell: pwsh
         run: |
           $tests = @(
-            "snow-shot-offline-recognition-tests",
-            "snow-shot-pinned-enhancements-tests",
-            "snow-shot-history-search-tests",
-            "snow-shot-post-capture-pipeline-tests",
-            "snow-shot-remaining-features-tests"
+            @{ Name = "snow-shot-offline-recognition-tests"; Desc = "Offline LaTeX + Complex Table Markdown/Excel" },
+            @{ Name = "snow-shot-pinned-enhancements-tests"; Desc = "Code Sticky + Pinned Group Hide/Restore" },
+            @{ Name = "snow-shot-history-search-tests"; Desc = "History OCR Full-Text Search + Reverse/Aggregated Search" },
+            @{ Name = "snow-shot-post-capture-pipeline-tests"; Desc = "Post-Capture Compress/Watermark/Archive/Cleanup/Upload Pipeline" },
+            @{ Name = "snow-shot-remaining-features-tests"; Desc = "Hyphenation Merge + Corner/Startup Toast + 2D Omnidirectional Stitcher" }
           )
           $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
+          $summaryLines = @(
+            "## Snow Shot Custom Feature Test Report",
+            "",
+            "| # | Test Suite | Coverage | Result | Duration |",
+            "|---|---|---|---|---|"
+          )
           $i = 0
-          foreach ($t in $tests) {
+          $failed = @()
+          foreach ($item in $tests) {
             $i++
+            $t = $item.Name
             $blockPct = [int]($i * 100 / $tests.Count)
             $overallPct = 92 + [int]($i * 3 / $tests.Count)
+            $sw = [Diagnostics.Stopwatch]::StartNew()
             Write-Host "=== [$overallPct%] (Block $blockPct%: $i/$($tests.Count)) Running $t ==="
-            ctest --test-dir "build\$env:SNOW_PRESET" -C $config -R "^$t$" --output-on-failure
-            if ($LASTEXITCODE -ne 0) { throw "Test failed: $t" }
+            ctest --test-dir "build\$env:SNOW_PRESET" -C $config -R "^${t}`$" -V --output-on-failure
+            $rc = $LASTEXITCODE
+            $elapsed = "$([math]::Round($sw.Elapsed.TotalSeconds, 2))s"
+            if ($rc -eq 0) {
+              $summaryLines += "| $i | ``$t`` | $($item.Desc) | PASS | $elapsed |"
+            } else {
+              $summaryLines += "| $i | ``$t`` | $($item.Desc) | FAIL (exit $rc) | $elapsed |"
+              $failed += $t
+            }
+          }
+          $summaryLines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          if ($failed.Count -gt 0) {
+            throw "Failed custom test suites: $($failed -join ', ')"
           }
           Write-Host "=== [95%] (Block 100%: 5/5) All 5 custom test suites passed ==="
 
-      - name: "[96% -> 99%] Package portable Windows x64 build with Qt runtime"
+      - name: "[96% -> 98%] Package slim portable Windows x64 build with Qt runtime"
         shell: pwsh
         run: |
-          Write-Host "=== [96%] (Block 33%: 1/3) Staging build output files ==="
+          Write-Host "=== [96%] (Block 25%: 1/4) Staging runtime files (excluding .pdb/.lib/tests) ==="
           $stage = Join-Path $env:RUNNER_TEMP "snow-shot-custom-win-x64"
+          if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           $config = if ($env:SNOW_PRESET -eq 'windows-msvc-debug') { 'Debug' } else { 'Release' }
           $binDir = Join-Path "build\$env:SNOW_PRESET\snow_shot" $config
@@ -327,16 +386,65 @@ jobs:
             throw "Build output directory not found: $binDir"
           }
           Copy-Item -Path "$binDir\*" -Destination $stage -Recurse -Force
-          Write-Host "=== [97%] (Block 66%: 2/3) Deploying Qt runtime DLLs via windeployqt ==="
+          Write-Host "=== [97%] (Block 50%: 2/4) Stripping debug symbols (.pdb) & test binaries ==="
+          Get-ChildItem -Path $stage -Recurse -File | Where-Object {
+            $_.Extension -in @('.pdb', '.lib', '.exp', '.ilk', '.iobj', '.ipdb') -or
+            $_.Name -like 'snow-shot-*-tests.exe'
+          } | Remove-Item -Force -ErrorAction SilentlyContinue
+          Write-Host "=== [97%] (Block 75%: 3/4) Deploying Qt runtime DLLs via windeployqt ==="
           $windeployqt = Join-Path $env:QT_PREFIX "bin\windeployqt.exe"
           $exe = Join-Path $stage "snow_shot.exe"
-          if ((Test-Path $windeployqt) -and (Test-Path $exe)) {
+          if (-not (Test-Path $exe)) { throw "snow_shot.exe missing from $stage" }
+          if (Test-Path $windeployqt) {
             $modeFlag = if ($config -eq 'Debug') { '--debug' } else { '--release' }
             & $windeployqt $modeFlag --no-compiler-runtime --no-translations $exe
           }
-          Write-Host "=== [99%] (Block 100%: 3/3) Copying offline model helper script ==="
           Copy-Item -Path "scripts\prepare-offline-latex-table-models.py" -Destination $stage -Force
-          Write-Host "=== [99%] Portable package staged at $stage ==="
+          $totalBytes = (Get-ChildItem -Path $stage -Recurse -File | Measure-Object -Property Length -Sum).Sum
+          $totalMb = [math]::Round($totalBytes / 1MB, 1)
+          Write-Host "=== [98%] (Block 100%: 4/4) Slim portable package ready: $totalMb MB at $stage ==="
+          "### Portable Package Size`n- Uncompressed staged folder: **$totalMb MB** (debug `.pdb` symbols stripped)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      - name: "[99%] Record source timestamps & save C++ incremental build cache"
+        if: always() && steps.cache-cpp-build.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $buildDir = "build\$env:SNOW_PRESET"
+          if (-not (Test-Path -LiteralPath $buildDir)) { return }
+          # Remove large linked .exe PDBs before caching; MSBuild recreates them on relink.
+          Get-ChildItem -Path "$buildDir\snow_shot" -Filter "*.pdb" -Recurse -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.DirectoryName -match '\\(Release|Debug)$' } |
+            Remove-Item -Force -ErrorAction SilentlyContinue
+          $roots = @("snow_shot", "ant_design_qt", "snow_image", "snow_draw_qt", "cmake")
+          $exts = @(".cpp", ".h", ".hpp", ".c", ".cc", ".cxx", ".qrc", ".ts", ".cmake", ".json")
+          $sha = [Security.Cryptography.SHA256]::Create()
+          $map = @{}
+          $repoRoot = (Get-Location).Path
+          $files = @()
+          foreach ($r in $roots) {
+            if (Test-Path -LiteralPath $r) {
+              $files += Get-ChildItem -Path $r -Recurse -File | Where-Object { $_.Extension -in $exts -or $_.Name -eq "CMakeLists.txt" }
+            }
+          }
+          foreach ($top in @("CMakeLists.txt", "CMakePresets.json", "vcpkg.json")) {
+            if (Test-Path -LiteralPath $top -PathType Leaf) { $files += Get-Item -LiteralPath $top }
+          }
+          foreach ($f in $files) {
+            $rel = [IO.Path]::GetRelativePath($repoRoot, $f.FullName)
+            $hash = [Convert]::ToHexString($sha.ComputeHash([IO.File]::ReadAllBytes($f.FullName)))
+            $map[$rel] = @{ h = $hash; t = $f.LastWriteTimeUtc.ToFileTimeUtc() }
+          }
+          $sha.Dispose()
+          $map | ConvertTo-Json -Compress | Set-Content -LiteralPath "$buildDir\.ci-file-state.json" -Encoding utf8
+          $sz = [math]::Round(((Get-ChildItem -Path $buildDir -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB), 1)
+          Write-Host "=== [99%] Recorded $($map.Count) source fingerprints; C++ incremental cache size before compression: $sz MB ==="
+
+      - name: "[99%] Upload C++ incremental build cache"
+        if: always() && steps.cache-cpp-build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/${{ env.SNOW_PRESET }}
+          key: snow-shot-cpp-build-v1-${{ env.SNOW_PRESET }}-${{ github.sha }}
 
       - name: "[100%] Upload Snow Shot Windows x64 artifact"
         uses: actions/upload-artifact@v4
