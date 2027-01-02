@@ -1172,7 +1172,7 @@ ScreenshotHistoryPageWidget::ScreenshotHistoryPageWidget(
     actionsLayout->addWidget(m_deleteByTimeButton, 0, Qt::AlignVCenter);
     new snow_shot::presentation::ActionPopupMenu(
         m_deleteByTimeButton, [this] { return createDeleteByTimeMenu(); },
-        snow_shot::presentation::ActionPopupMenu::Placement::BottomRight,
+        snow_shot::presentation::ActionPopupMenu::Placement::BottomLeft,
         snow_shot::presentation::ActionPopupMenu::Surface::Widget);
 
     m_deleteAllButton = new ThemedHeaderIconButton(metric, outlined_icons::IconDelete(), actions);
