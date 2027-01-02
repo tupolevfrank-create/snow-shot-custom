@@ -181,7 +181,7 @@ jobs:
             snow-shot-win-x64-v2-
             snow-shot-win-x64-
 
-      - name: "[38%] Restore compiled Rust target cache (C:\sc)"
+      - name: "[38%] Restore compiled Rust target cache (C:/sc)"
         id: cache-rust-target
         uses: actions/cache/restore@v4
         with:
@@ -225,7 +225,7 @@ jobs:
           & .\scripts\build.ps1 -Preset $env:SNOW_PRESET -Target snow_shot
           Write-Host "=== [80%] snow_shot.exe built successfully in $([int]$sw.Elapsed.TotalMinutes)m $($sw.Elapsed.Seconds)s ==="
 
-      - name: "[82%] Save compiled Rust target cache (C:\sc)"
+      - name: "[82%] Save compiled Rust target cache (C:/sc)"
         if: always() && steps.cache-rust-target.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
