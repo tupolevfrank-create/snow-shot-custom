@@ -84,10 +84,13 @@ void testOcrIndexSearchAndPersistence() {
                 mixedHits.first().snippet.contains(QStringLiteral("LaTeX")),
             "mixed CJK+English multi-keyword AND search must match and return snippet");
 
-    // Partial English token search
+    // Partial English token search (including 2-char substring and multi-term AND)
     const auto enHits = index.search(QStringLiteral("onnxruntime cmake"));
     require(enHits.size() == 1 && enHits.first().recordId == QStringLiteral("rec-2"),
             "case-insensitive English multi-term search must match");
+    const auto shortEnHits = index.search(QStringLiteral("cm library"));
+    require(shortEnHits.size() == 1 && shortEnHits.first().recordId == QStringLiteral("rec-2"),
+            "2-char English substring and suffix search must match");
 
     // Save + reload round-trip
     require(index.save(), "OCR index must persist atomically to disk");

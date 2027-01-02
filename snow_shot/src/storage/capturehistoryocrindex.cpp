@@ -61,16 +61,16 @@ QSet<QString> CaptureHistoryOcrIndex::tokenize(const QString& normalized) {
     QString cjkRun;
     const auto flushWord = [&]() {
         if (currentWord.size() >= 2) {
-            tokens.insert(currentWord);
-            // Also index 2-char prefixes/trigrams for fast partial English/identifier lookup.
-            if (currentWord.size() >= 3) {
-                const qsizetype limit = std::min<qsizetype>(currentWord.size() - 2, 48);
-                for (qsizetype i = 0; i < limit; ++i) {
-                    tokens.insert(currentWord.mid(i, 3));
-                }
+            // Index all 2-grams and 3-grams so any English/identifier substring of length >= 2
+            // narrows candidates without falsely rejecting partial words (e.g. "onnxruntime"
+            // inside "onnxruntimelibrary"). Length-1 Latin terms leave candidate narrowing to
+            // other terms or fall back to exact substring evaluation.
+            for (qsizetype i = 0; i + 2 <= currentWord.size(); ++i) {
+                tokens.insert(currentWord.mid(i, 2));
             }
-        } else if (currentWord.size() == 1) {
-            tokens.insert(currentWord);
+            for (qsizetype i = 0; i + 3 <= currentWord.size(); ++i) {
+                tokens.insert(currentWord.mid(i, 3));
+            }
         }
         currentWord.clear();
     };
