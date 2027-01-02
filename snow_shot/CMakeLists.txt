@@ -16012,6 +16012,9 @@ if(SNOW_SHOT_BUILD_TESTS)
     target_include_directories(snow-shot-post-capture-pipeline-tests PRIVATE include)
     target_link_libraries(snow-shot-post-capture-pipeline-tests PRIVATE
         snow_shot_post_capture_pipeline Qt6::Widgets)
+    if(WIN32)
+        target_link_libraries(snow-shot-post-capture-pipeline-tests PRIVATE ntdll)
+    endif()
     snow_shot_import_offscreen_platform(snow-shot-post-capture-pipeline-tests)
     add_test(NAME snow-shot-post-capture-pipeline-tests
         COMMAND snow-shot-post-capture-pipeline-tests -platform offscreen)
