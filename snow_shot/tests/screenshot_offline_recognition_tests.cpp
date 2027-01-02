@@ -242,6 +242,29 @@ void testOfflineLatexTokenizerAndConfig() {
     const QString decoded = tokenizer.decode({0, 3, 4, 5, 6, 4, 7, 6, 8, 9, 10, 4, 11, 6, 2});
     require(decoded == QStringLiteral("\\frac{a}{b} + x^{2}"),
             "offline LaTeX tokenizer must decode special tokens, spaces, and superscripts cleanly");
+    require(tokenizer.bosTokenId() == 0 && tokenizer.padTokenId() == 1 &&
+                tokenizer.eosTokenId() == 2,
+            "offline LaTeX tokenizer must detect <s>/<pad>/</s> IDs from JSON");
+
+    // Verify Pix2Text-MFR 1.5 real vocabulary layout where 0=<pad>, 1=<s>, 2=</s>.
+    const QByteArray pix2TextTokenizerJson = R"json({
+        "model": {"vocab": {"<pad>": 0, "<s>": 1, "</s>": 2, "x": 3}},
+        "added_tokens": [
+            {"id": 0, "content": "<pad>", "special": true},
+            {"id": 1, "content": "<s>", "special": true},
+            {"id": 2, "content": "</s>", "special": true}
+        ]
+    })json";
+    const auto pix2TextTokenizer =
+        snow_shot::presentation::OfflineLatexTokenizer::fromJsonBytes(pix2TextTokenizerJson,
+                                                                      &error);
+    require(pix2TextTokenizer.isValid() && pix2TextTokenizer.bosTokenId() == 1 &&
+                pix2TextTokenizer.padTokenId() == 0 && pix2TextTokenizer.eosTokenId() == 2,
+            "Pix2Text-MFR tokenizer must auto-detect bos=1 (<s>) and pad=0 (<pad>)");
+
+    const snow_shot::presentation::OfflineLatexModelConfig defaultCfg;
+    require(defaultCfg.bosTokenId == 1 && defaultCfg.padTokenId == 0 && defaultCfg.eosTokenId == 2,
+            "default OfflineLatexModelConfig must use bos=1, pad=0, eos=2");
 
     QTemporaryDir tempDir;
     require(tempDir.isValid(), "temp dir for model config must be created");

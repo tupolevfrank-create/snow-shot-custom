@@ -554,6 +554,42 @@
             <translation>Addressing style</translation>
         </message>
         <message>
+            <source>Archive</source>
+            <translation>Archive</translation>
+        </message>
+        <message>
+            <source>Archive (%1d retention)</source>
+            <translation>Archive (%1d retention)</translation>
+        </message>
+        <message>
+            <source>Archive directory</source>
+            <translation>Archive directory</translation>
+        </message>
+        <message>
+            <source>Auto compress image</source>
+            <translation>Auto compress image</translation>
+        </message>
+        <message>
+            <source>Auto upload to image host</source>
+            <translation>Auto upload to image host</translation>
+        </message>
+        <message>
+            <source>Auto-delete expired archive photos</source>
+            <translation>Auto-delete expired archive photos</translation>
+        </message>
+        <message>
+            <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
+            <translation>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</translation>
+        </message>
+        <message>
+            <source>Bottom left</source>
+            <translation>Bottom left</translation>
+        </message>
+        <message>
+            <source>Bottom right</source>
+            <translation>Bottom right</translation>
+        </message>
+        <message>
             <source>Bucket</source>
             <translation>Bucket</translation>
         </message>
@@ -570,12 +606,32 @@
             <translation>Choose the configuration used for cloud uploads</translation>
         </message>
         <message>
+            <source>Clean expired photos now</source>
+            <translation>Clean expired photos now</translation>
+        </message>
+        <message>
+            <source>Compress (%1)</source>
+            <translation>Compress (%1)</translation>
+        </message>
+        <message>
+            <source>Compression format</source>
+            <translation>Compression format</translation>
+        </message>
+        <message>
             <source>Configuration name</source>
             <translation>Configuration name</translation>
         </message>
         <message>
+            <source>Configure pipeline</source>
+            <translation>Configure pipeline</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>Copy</translation>
+        </message>
+        <message>
+            <source>Copy Markdown link after upload</source>
+            <translation>Copy Markdown link after upload</translation>
         </message>
         <message>
             <source>Default destination</source>
@@ -590,8 +646,16 @@
             <translation>Delete configuration</translation>
         </message>
         <message>
+            <source>Delete photos older than (days)</source>
+            <translation>Delete photos older than (days)</translation>
+        </message>
+        <message>
             <source>Delete this cloud upload configuration?</source>
             <translation>Delete this cloud upload configuration?</translation>
+        </message>
+        <message>
+            <source>Dynamic timestamp watermark</source>
+            <translation>Dynamic timestamp watermark</translation>
         </message>
         <message>
             <source>Edit</source>
@@ -606,8 +670,64 @@
             <translation>Enter a full HTTP or HTTPS URL without credentials, a query, or a fragment</translation>
         </message>
         <message>
+            <source>Filename template</source>
+            <translation>Filename template</translation>
+        </message>
+        <message>
+            <source>GitHub</source>
+            <translation>GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub CDN base URL</source>
+            <translation>GitHub CDN base URL</translation>
+        </message>
+        <message>
+            <source>GitHub branch</source>
+            <translation>GitHub branch</translation>
+        </message>
+        <message>
+            <source>GitHub owner</source>
+            <translation>GitHub owner</translation>
+        </message>
+        <message>
+            <source>GitHub path prefix</source>
+            <translation>GitHub path prefix</translation>
+        </message>
+        <message>
+            <source>GitHub repository</source>
+            <translation>GitHub repository</translation>
+        </message>
+        <message>
+            <source>GitHub token</source>
+            <translation>GitHub token</translation>
+        </message>
+        <message>
+            <source>Leave blank to use Pictures/SnowShotArchive</source>
+            <translation>Leave blank to use Pictures/SnowShotArchive</translation>
+        </message>
+        <message>
+            <source>Link template</source>
+            <translation>Link template</translation>
+        </message>
+        <message>
+            <source>Local archive</source>
+            <translation>Local archive</translation>
+        </message>
+        <message>
+            <source>Markdown link</source>
+            <translation>Markdown link</translation>
+        </message>
+        <message>
+            <source>Max dimension px (0 = keep)</source>
+            <translation>Max dimension px (0 = keep)</translation>
+        </message>
+        <message>
             <source>No cloud upload configurations added</source>
             <translation>No cloud upload configurations added</translation>
+        </message>
+        <message>
+            <source>No expired archive images found</source>
+            <translation>No expired archive images found</translation>
         </message>
         <message>
             <source>None</source>
@@ -622,8 +742,32 @@
             <translation>Optional bucket-root URL. Link access follows your bucket or CDN policy</translation>
         </message>
         <message>
+            <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
+            <translation>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
+        </message>
+        <message>
             <source>Path style</source>
             <translation>Path style</translation>
+        </message>
+        <message>
+            <source>PicGo</source>
+            <translation>PicGo</translation>
+        </message>
+        <message>
+            <source>PicGo API URL</source>
+            <translation>PicGo API URL</translation>
+        </message>
+        <message>
+            <source>Pipeline enabled (no stages active)</source>
+            <translation>Pipeline enabled (no stages active)</translation>
+        </message>
+        <message>
+            <source>Pipeline is off</source>
+            <translation>Pipeline is off</translation>
+        </message>
+        <message>
+            <source>Post-capture automation pipeline</source>
+            <translation>Post-capture automation pipeline</translation>
         </message>
         <message>
             <source>Protocol</source>
@@ -634,8 +778,36 @@
             <translation>Public / CDN base URL</translation>
         </message>
         <message>
+            <source>Quality (1-100)</source>
+            <translation>Quality (1-100)</translation>
+        </message>
+        <message>
+            <source>Removed %1 expired images (%2 KB)</source>
+            <translation>Removed %1 expired images (%2 KB)</translation>
+        </message>
+        <message>
+            <source>Run when copying screenshot</source>
+            <translation>Run when copying screenshot</translation>
+        </message>
+        <message>
+            <source>Run when pinning screenshot</source>
+            <translation>Run when pinning screenshot</translation>
+        </message>
+        <message>
+            <source>Run when saving screenshot</source>
+            <translation>Run when saving screenshot</translation>
+        </message>
+        <message>
             <source>S3</source>
             <translation>S3</translation>
+        </message>
+        <message>
+            <source>S3 / R2</source>
+            <translation>S3 / R2</translation>
+        </message>
+        <message>
+            <source>S3 / R2 (Default profile)</source>
+            <translation>S3 / R2 (Default profile)</translation>
         </message>
         <message>
             <source>Save</source>
@@ -658,8 +830,32 @@
             <translation>Signing region</translation>
         </message>
         <message>
+            <source>Subfolder template</source>
+            <translation>Subfolder template</translation>
+        </message>
+        <message>
+            <source>Supports {url}, {alt}, {filename}</source>
+            <translation>Supports {url}, {alt}, {filename}</translation>
+        </message>
+        <message>
+            <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
+            <translation>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</translation>
+        </message>
+        <message>
             <source>This field is required</source>
             <translation>This field is required</translation>
+        </message>
+        <message>
+            <source>Tiled</source>
+            <translation>Tiled</translation>
+        </message>
+        <message>
+            <source>Top left</source>
+            <translation>Top left</translation>
+        </message>
+        <message>
+            <source>Top right</source>
+            <translation>Top right</translation>
         </message>
         <message>
             <source>Unable to save configurations. Check that configuration storage is writable and try again</source>
@@ -670,234 +866,38 @@
             <translation>Upload configurations</translation>
         </message>
         <message>
+            <source>Upload target</source>
+            <translation>Upload target</translation>
+        </message>
+        <message>
+            <source>Upload: %1</source>
+            <translation>Upload: %1</translation>
+        </message>
+        <message>
             <source>Virtual hosted</source>
             <translation>Virtual hosted</translation>
         </message>
         <message>
-        <source>Archive</source>
-        <translation>Archive</translation>
-    </message>
-    <message>
-        <source>Archive (%1d retention)</source>
-        <translation>Archive (%1d retention)</translation>
-    </message>
-    <message>
-        <source>Archive directory</source>
-        <translation>Archive directory</translation>
-    </message>
-    <message>
-        <source>Auto compress image</source>
-        <translation>Auto compress image</translation>
-    </message>
-    <message>
-        <source>Auto upload to image host</source>
-        <translation>Auto upload to image host</translation>
-    </message>
-    <message>
-        <source>Auto-delete expired archive photos</source>
-        <translation>Auto-delete expired archive photos</translation>
-    </message>
-    <message>
-        <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
-        <translation>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</translation>
-    </message>
-    <message>
-        <source>Bottom left</source>
-        <translation>Bottom left</translation>
-    </message>
-    <message>
-        <source>Bottom right</source>
-        <translation>Bottom right</translation>
-    </message>
-    <message>
-        <source>Clean expired photos now</source>
-        <translation>Clean expired photos now</translation>
-    </message>
-    <message>
-        <source>Compress (%1)</source>
-        <translation>Compress (%1)</translation>
-    </message>
-    <message>
-        <source>Compression format</source>
-        <translation>Compression format</translation>
-    </message>
-    <message>
-        <source>Configure pipeline</source>
-        <translation>Configure pipeline</translation>
-    </message>
-    <message>
-        <source>Copy Markdown link after upload</source>
-        <translation>Copy Markdown link after upload</translation>
-    </message>
-    <message>
-        <source>Delete photos older than (days)</source>
-        <translation>Delete photos older than (days)</translation>
-    </message>
-    <message>
-        <source>Dynamic timestamp watermark</source>
-        <translation>Dynamic timestamp watermark</translation>
-    </message>
-    <message>
-        <source>Filename template</source>
-        <translation>Filename template</translation>
-    </message>
-    <message>
-        <source>GitHub</source>
-        <translation>GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub CDN base URL</source>
-        <translation>GitHub CDN base URL</translation>
-    </message>
-    <message>
-        <source>GitHub branch</source>
-        <translation>GitHub branch</translation>
-    </message>
-    <message>
-        <source>GitHub owner</source>
-        <translation>GitHub owner</translation>
-    </message>
-    <message>
-        <source>GitHub path prefix</source>
-        <translation>GitHub path prefix</translation>
-    </message>
-    <message>
-        <source>GitHub repository</source>
-        <translation>GitHub repository</translation>
-    </message>
-    <message>
-        <source>GitHub token</source>
-        <translation>GitHub token</translation>
-    </message>
-    <message>
-        <source>Leave blank to use Pictures/SnowShotArchive</source>
-        <translation>Leave blank to use Pictures/SnowShotArchive</translation>
-    </message>
-    <message>
-        <source>Link template</source>
-        <translation>Link template</translation>
-    </message>
-    <message>
-        <source>Local archive</source>
-        <translation>Local archive</translation>
-    </message>
-    <message>
-        <source>Markdown link</source>
-        <translation>Markdown link</translation>
-    </message>
-    <message>
-        <source>Max dimension px (0 = keep)</source>
-        <translation>Max dimension px (0 = keep)</translation>
-    </message>
-    <message>
-        <source>No expired archive images found</source>
-        <translation>No expired archive images found</translation>
-    </message>
-    <message>
-        <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
-        <translation>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
-    </message>
-    <message>
-        <source>PicGo</source>
-        <translation>PicGo</translation>
-    </message>
-    <message>
-        <source>PicGo API URL</source>
-        <translation>PicGo API URL</translation>
-    </message>
-    <message>
-        <source>Pipeline enabled (no stages active)</source>
-        <translation>Pipeline enabled (no stages active)</translation>
-    </message>
-    <message>
-        <source>Pipeline is off</source>
-        <translation>Pipeline is off</translation>
-    </message>
-    <message>
-        <source>Post-capture automation pipeline</source>
-        <translation>Post-capture automation pipeline</translation>
-    </message>
-    <message>
-        <source>Quality (1-100)</source>
-        <translation>Quality (1-100)</translation>
-    </message>
-    <message>
-        <source>Removed %1 expired images (%2 KB)</source>
-        <translation>Removed %1 expired images (%2 KB)</translation>
-    </message>
-    <message>
-        <source>Run when copying screenshot</source>
-        <translation>Run when copying screenshot</translation>
-    </message>
-    <message>
-        <source>Run when pinning screenshot</source>
-        <translation>Run when pinning screenshot</translation>
-    </message>
-    <message>
-        <source>Run when saving screenshot</source>
-        <translation>Run when saving screenshot</translation>
-    </message>
-    <message>
-        <source>S3 / R2</source>
-        <translation>S3 / R2</translation>
-    </message>
-    <message>
-        <source>S3 / R2 (Default profile)</source>
-        <translation>S3 / R2 (Default profile)</translation>
-    </message>
-    <message>
-        <source>Subfolder template</source>
-        <translation>Subfolder template</translation>
-    </message>
-    <message>
-        <source>Supports {url}, {alt}, {filename}</source>
-        <translation>Supports {url}, {alt}, {filename}</translation>
-    </message>
-    <message>
-        <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
-        <translation>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</translation>
-    </message>
-    <message>
-        <source>Tiled</source>
-        <translation>Tiled</translation>
-    </message>
-    <message>
-        <source>Top left</source>
-        <translation>Top left</translation>
-    </message>
-    <message>
-        <source>Top right</source>
-        <translation>Top right</translation>
-    </message>
-    <message>
-        <source>Upload target</source>
-        <translation>Upload target</translation>
-    </message>
-    <message>
-        <source>Upload: %1</source>
-        <translation>Upload: %1</translation>
-    </message>
-    <message>
-        <source>Watermark</source>
-        <translation>Watermark</translation>
-    </message>
-    <message>
-        <source>Watermark font size (px)</source>
-        <translation>Watermark font size (px)</translation>
-    </message>
-    <message>
-        <source>Watermark opacity (%)</source>
-        <translation>Watermark opacity (%)</translation>
-    </message>
-    <message>
-        <source>Watermark position</source>
-        <translation>Watermark position</translation>
-    </message>
-    <message>
-        <source>Watermark template</source>
-        <translation>Watermark template</translation>
-    </message>
-</context>
+            <source>Watermark</source>
+            <translation>Watermark</translation>
+        </message>
+        <message>
+            <source>Watermark font size (px)</source>
+            <translation>Watermark font size (px)</translation>
+        </message>
+        <message>
+            <source>Watermark opacity (%)</source>
+            <translation>Watermark opacity (%)</translation>
+        </message>
+        <message>
+            <source>Watermark position</source>
+            <translation>Watermark position</translation>
+        </message>
+        <message>
+            <source>Watermark template</source>
+            <translation>Watermark template</translation>
+        </message>
+    </context>
     <context>
         <name>CustomAiModelsSettingsWidget</name>
         <message>
@@ -5850,6 +5850,10 @@
         <message>
             <source>Start/pause/resume recording</source>
             <translation>Start/pause/resume recording</translation>
+        </message>
+        <message>
+            <source>Startup &amp; system</source>
+            <translation>Startup &amp; system</translation>
         </message>
         <message>
             <source>Startup &amp; updates</source>

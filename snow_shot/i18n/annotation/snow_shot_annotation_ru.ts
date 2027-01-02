@@ -379,6 +379,10 @@
             <translation>Копировать сразу после распознавания</translation>
         </message>
         <message>
+            <source>Copy mode</source>
+            <translation>Режим копирования</translation>
+        </message>
+        <message>
             <source>Copy recording</source>
             <translation>Копировать запись</translation>
         </message>
@@ -1029,6 +1033,10 @@
         <message>
             <source>Offline model</source>
             <translation>Офлайн-модель</translation>
+        </message>
+        <message>
+            <source>Omnidirectional scrolling</source>
+            <translation>Всенаправленная прокрутка (2D)</translation>
         </message>
         <message>
             <source>Only available for multi-region selections</source>
@@ -1719,6 +1727,10 @@
             <translation>Обрезать видео</translation>
         </message>
         <message>
+            <source>Turn on to select and copy recognized text or formulas; turn off to drag freely</source>
+            <translation>Включите для выделения и копирования текста или формул; выключите для свободного перетаскивания</translation>
+        </message>
+        <message>
             <source>Undo</source>
             <translation>Отменить</translation>
         </message>
@@ -1859,11 +1871,7 @@
             <source>μm</source>
             <translation>мкм</translation>
         </message>
-        <message>
-        <source>Omnidirectional scrolling</source>
-        <translation>Всенаправленная прокрутка (2D)</translation>
-    </message>
-</context>
+    </context>
     <context>
         <name>SerialNumberToolbar</name>
         <message>

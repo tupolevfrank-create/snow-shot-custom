@@ -85,6 +85,7 @@ class ScreenshotToolbarCommandSink {
     virtual void copyTableAsMarkdown() {}
     virtual void openSpreadsheetFile() {}
     virtual void setShowOriginalImage(bool) {}
+    virtual void setRecognitionCopyMode(bool) {}
     virtual void beginTextEditing() {}
     virtual void toggleTextEditing() {
         beginTextEditing();

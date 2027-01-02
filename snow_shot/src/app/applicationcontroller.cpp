@@ -448,47 +448,7 @@ class ApplicationController::Impl {
         auto& configuration = applicationStorage.configuration();
         presentation::bindOcrProxyConfiguration(*ocrRecognition, configuration);
         updates = new update::UpdateService(update::defaultUpdateServiceOptions(), &app);
-        updates->setProgressAppearance(
-            presentation::styles::ThemeManager::instance().updateProgressAppearance());
-        QObject::connect(
-            &adqt::theme::ThemeManager::instance(), &adqt::theme::ThemeManager::themeChanged,
-            updates, [updateService = updates] {
-                updateService->setProgressAppearance(
-                    presentation::styles::ThemeManager::instance().updateProgressAppearance());
-            });
-        updates->setMode(configuration.value(QStringLiteral("updates/mode")).toString());
-        updates->setProxyConfiguration(
-            configuration.value(QStringLiteral("network/proxy")).toString(),
-            configuration.value(QStringLiteral("network/http_proxy")).toString());
-        QObject::connect(&presentation::LanguageManager::instance(),
-                         &presentation::LanguageManager::languageChanged, updates,
-                         [updateService = updates] {
-                             QEvent event(QEvent::LanguageChange);
-                             QCoreApplication::sendEvent(updateService, &event);
-                         });
-        QObject::connect(
-            updates, &update::UpdateService::automaticUpdateAvailable, &q,
-            [this](const QString& version) {
-                systemTray.showUpdateMessage(
-                    (edition::isMini
-                         ? ApplicationController::tr(
-                               "%1 %2 is available. Open About for update options")
-                               .arg(edition::productName(), version)
-                         : ApplicationController::tr(
-                               "Snow Shot %1 is available. Open About for update options")
-                               .arg(version)));
-            });
-#ifndef Q_OS_MACOS
-        QObject::connect(updates, &update::UpdateService::updateReady, &q, [this] {
-            systemTray.showUpdateMessage(
-                (edition::isMini
-                     ? ApplicationController::tr(
-                           "An update is ready. Open About to restart and update %1")
-                           .arg(edition::productName())
-                     : ApplicationController::tr(
-                           "An update is ready. Open About to restart and update Snow Shot")));
-        });
-#endif
+        updates->setMode(QStringLiteral("manual"));
         platform::windows::setAdministratorRestartGuard([this] { return restartAllowed(); });
 #ifdef Q_OS_WIN
         migrationInput = new ApplicationInputGuard(&q);
@@ -1541,7 +1501,7 @@ class ApplicationController::Impl {
     }
 
     void finishStartup(std::function<void()> maintenance) {
-        deferredStartup.start({[this] { updates->start(); }, std::move(maintenance),
+        deferredStartup.start({std::move(maintenance),
                                [this] {
                                    if (auto* controller = ensureScreenshotController())
                                        controller->prewarmResources();

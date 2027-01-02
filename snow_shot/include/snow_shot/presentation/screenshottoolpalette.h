@@ -527,6 +527,8 @@ class ScreenshotToolPalette final : public QWidget,
     void setTableEditingState(const ScreenshotRecognitionTableState& state);
     void setShowOriginalImage(bool show);
     void setOriginalImageToggleEnabled(bool enabled);
+    void setCopyModeEnabled(bool enabled);
+    [[nodiscard]] bool copyModeEnabled() const;
     [[nodiscard]] bool ownsTextFormattingPopup(QWidget* widget) const;
     void setRecognitionTextState(const ScreenshotRecognitionTextState& state);
     void setCopyAfterRecognitionState(Qt::CheckState state);
@@ -629,6 +631,7 @@ class ScreenshotToolPalette final : public QWidget,
     void openSpreadsheetFileRequested();
     void openDocumentFileRequested();
     void showOriginalImageRequested(bool show);
+    void copyModeToggled(bool enabled);
     void textEditRequested();
     void textTranslateRequested();
     void jumpToTranslationPageRequested();
@@ -1119,6 +1122,9 @@ class ScreenshotToolPalette final : public QWidget,
     bool m_originalImageToggleEnabled = true;
     adqt::widgets::AdButton* m_showOriginalImageButton = nullptr;
     QSpacerItem* m_showOriginalImageSpacing = nullptr;
+    adqt::widgets::AdCheckbox* m_copyModeCheckbox = nullptr;
+    QSpacerItem* m_copyModeSpacer = nullptr;
+    bool m_copyModeEnabled = false;
     adqt::widgets::AdButton* m_textEditButton = nullptr;
     adqt::widgets::AdButton* m_textTranslateButton = nullptr;
     adqt::widgets::AdButton* m_jumpToTranslationPageButton = nullptr;

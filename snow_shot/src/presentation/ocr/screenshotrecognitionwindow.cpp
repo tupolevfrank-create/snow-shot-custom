@@ -82,6 +82,13 @@
 #include <limits>
 #include <utility>
 
+#if defined(Q_OS_WIN) || defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 namespace {
 #if SNOW_SHOT_ENABLE_QR_RECOGNITION
 QMargins adTextAreaContentMargins(const adqt::theme::ThemeMapToken& theme) {
@@ -588,11 +595,31 @@ bool ScreenshotRecognitionWindow::present(const Config& config) {
     show();
     if (m_presentationMode == PresentationMode::TopLevelWindow) {
         raise();
-        activateWindow();
+        if (m_copyModeEnabled) {
+            activateWindow();
+        }
     }
-    if (config.takeFocus) {
+    if (config.takeFocus && m_copyModeEnabled) {
         setFocus(Qt::OtherFocusReason);
     }
+    // Re-apply mouse pass-through after native window creation/show when Copy mode is OFF.
+    setAttribute(Qt::WA_TransparentForMouseEvents, !m_copyModeEnabled);
+#if defined(Q_OS_WIN) || defined(_WIN32)
+    if (m_presentationMode == PresentationMode::TopLevelWindow &&
+        testAttribute(Qt::WA_WState_Created)) {
+        if (HWND hwnd = reinterpret_cast<HWND>(internalWinId())) {
+            const LONG_PTR exStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            const LONG_PTR nextStyle = m_copyModeEnabled ? (exStyle & ~WS_EX_TRANSPARENT)
+                                                         : (exStyle | WS_EX_TRANSPARENT);
+            if (nextStyle != exStyle) {
+                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, nextStyle);
+                SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                             SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE |
+                                 SWP_FRAMECHANGED);
+            }
+        }
+    }
+#endif
     synchronizeTextLayer();
     installSelectionResizeEventFilters(this);
     if (window() != this) {
@@ -624,6 +651,54 @@ bool ScreenshotRecognitionWindow::updateSelectionGeometry(const QRect& geometry,
 
 void ScreenshotRecognitionWindow::setOriginalImagePreviewEnabled(bool enabled, bool preferLeft) {
     m_companion->setEnabled(enabled, preferLeft);
+}
+
+void ScreenshotRecognitionWindow::setCopyModeEnabled(bool enabled) {
+    if (m_copyModeEnabled == enabled) {
+        return;
+    }
+    m_copyModeEnabled = enabled;
+    setAttribute(Qt::WA_TransparentForMouseEvents, !enabled);
+#if defined(Q_OS_WIN) || defined(_WIN32)
+    if (m_presentationMode == PresentationMode::TopLevelWindow &&
+        testAttribute(Qt::WA_WState_Created)) {
+        if (HWND hwnd = reinterpret_cast<HWND>(internalWinId())) {
+            const LONG_PTR exStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            const LONG_PTR nextStyle = enabled ? (exStyle & ~WS_EX_TRANSPARENT)
+                                               : (exStyle | WS_EX_TRANSPARENT);
+            if (nextStyle != exStyle) {
+                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, nextStyle);
+                SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                             SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE |
+                                 SWP_FRAMECHANGED);
+            }
+        }
+    }
+#endif
+    if (!enabled) {
+        cancelPointerTextSelection();
+        cancelLineBoxSelection();
+        if (m_presentationMode == PresentationMode::TopLevelWindow) {
+            clearFocus();
+        }
+    } else if (m_presentationMode == PresentationMode::TopLevelWindow && isVisible()) {
+        raise();
+        activateWindow();
+        if (!m_showOriginalImage) {
+            if (m_textEditor != nullptr && m_stack->currentWidget() == m_textEditorContainer &&
+                !m_textEditor->isReadOnly()) {
+                static_cast<adqt::widgets::AdTextEdit*>(m_textEditor)->focusEditor();
+            } else if (m_qrBrowser != nullptr && m_stack->currentWidget() == m_qrBrowser) {
+                m_qrBrowser->setFocus(Qt::OtherFocusReason);
+            } else {
+                setFocus(Qt::OtherFocusReason);
+            }
+        }
+    }
+}
+
+bool ScreenshotRecognitionWindow::copyModeEnabled() const {
+    return m_copyModeEnabled;
 }
 
 bool ScreenshotRecognitionWindow::originalImagePreviewEnabled() const {
@@ -1270,7 +1345,7 @@ void ScreenshotRecognitionWindow::showFormattedText(std::shared_ptr<QTextDocumen
                                       m_formattedTextDevicePixelRatio, mode, documentToCanvas);
     m_stack->setCurrentWidget(m_formattedTextLayer);
     synchronizeTextLayer();
-    if (takeFocus && !m_showOriginalImage) {
+    if (takeFocus && !m_showOriginalImage && m_copyModeEnabled) {
         m_formattedTextLayer->focusText();
     }
     notifyTextSelectionChanged();
@@ -1328,7 +1403,7 @@ void ScreenshotRecognitionWindow::setTableSession(
     m_tablePreview = false;
     m_tableEditor->setPreviewOnly(false);
     m_stack->setCurrentWidget(m_tableEditor);
-    if (!m_showOriginalImage) {
+    if (!m_showOriginalImage && m_copyModeEnabled) {
         m_tableEditor->setFocus(Qt::OtherFocusReason);
     }
     m_tableEditor->setSession(std::move(session));
@@ -1745,7 +1820,7 @@ void ScreenshotRecognitionWindow::showTextEditorWithOwner(
     setTextEditorStreaming(streaming);
     if (!lifetime)
         return;
-    if (!readOnly && m_textEditorEditingEnabled && !m_showOriginalImage) {
+    if (!readOnly && m_textEditorEditingEnabled && !m_showOriginalImage && m_copyModeEnabled) {
         static_cast<adqt::widgets::AdTextEdit*>(m_textEditor)->focusEditor();
     }
 }
@@ -2096,7 +2171,7 @@ void ScreenshotRecognitionWindow::showQrContents(const QStringList& contents, bo
     // every payload without requiring a manual Select All first.
     m_qrBrowser->selectAll();
     m_stack->setCurrentWidget(m_qrBrowser);
-    if (!m_showOriginalImage) {
+    if (!m_showOriginalImage && m_copyModeEnabled) {
         m_qrBrowser->setFocus(Qt::OtherFocusReason);
     }
 #else
@@ -2142,7 +2217,7 @@ void ScreenshotRecognitionWindow::showImageConversion(SnowShotImageConversionFor
                     const QUrl payload = url;
                     callback(payload);
                 });
-        if (!m_showOriginalImage) {
+        if (!m_showOriginalImage && m_copyModeEnabled) {
             m_conversionView->setFocus(Qt::OtherFocusReason);
         }
     }

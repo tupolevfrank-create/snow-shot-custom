@@ -269,6 +269,8 @@ void ScreenshotToolbarWindow::connectToolCommands(ScreenshotToolPalette& toolPal
 #endif
     connect(&toolPalette, &ScreenshotToolPalette::showOriginalImageRequested, this,
             [this](bool show) { m_commands.setShowOriginalImage(show); });
+    connect(&toolPalette, &ScreenshotToolPalette::copyModeToggled, this,
+            [this](bool enabled) { m_commands.setRecognitionCopyMode(enabled); });
     connect(&toolPalette, &ScreenshotToolPalette::recognitionModelChanged, this,
             [this](const QString& selection) { m_commands.setRecognitionModel(selection); });
     connect(&toolPalette, &ScreenshotToolPalette::textEditRequested, this,

@@ -554,6 +554,42 @@
             <translation>定址方式</translation>
         </message>
         <message>
+            <source>Archive</source>
+            <translation>本機歸檔</translation>
+        </message>
+        <message>
+            <source>Archive (%1d retention)</source>
+            <translation>本機歸檔（保留 %1 天）</translation>
+        </message>
+        <message>
+            <source>Archive directory</source>
+            <translation>歸檔目錄</translation>
+        </message>
+        <message>
+            <source>Auto compress image</source>
+            <translation>自動壓縮圖片體積</translation>
+        </message>
+        <message>
+            <source>Auto upload to image host</source>
+            <translation>自動上傳至圖床</translation>
+        </message>
+        <message>
+            <source>Auto-delete expired archive photos</source>
+            <translation>自動刪除過期歸檔圖片</translation>
+        </message>
+        <message>
+            <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
+            <translation>截圖後自動執行壓縮體積、動態時間戳浮水印、本機歸檔與過期清理、上傳圖床（PicGo / S3 / R2 / GitHub）並複製 Markdown 連結</translation>
+        </message>
+        <message>
+            <source>Bottom left</source>
+            <translation>左下角</translation>
+        </message>
+        <message>
+            <source>Bottom right</source>
+            <translation>右下角</translation>
+        </message>
+        <message>
             <source>Bucket</source>
             <translation>儲存貯體</translation>
         </message>
@@ -570,12 +606,32 @@
             <translation>選擇雲端上傳時使用的設定</translation>
         </message>
         <message>
+            <source>Clean expired photos now</source>
+            <translation>立即清理過期歸檔圖片</translation>
+        </message>
+        <message>
+            <source>Compress (%1)</source>
+            <translation>壓縮 (%1)</translation>
+        </message>
+        <message>
+            <source>Compression format</source>
+            <translation>壓縮格式</translation>
+        </message>
+        <message>
             <source>Configuration name</source>
             <translation>設定名稱</translation>
         </message>
         <message>
+            <source>Configure pipeline</source>
+            <translation>設定流水線</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>複製</translation>
+        </message>
+        <message>
+            <source>Copy Markdown link after upload</source>
+            <translation>上傳成功後自動複製 Markdown 連結</translation>
         </message>
         <message>
             <source>Default destination</source>
@@ -590,8 +646,16 @@
             <translation>刪除設定</translation>
         </message>
         <message>
+            <source>Delete photos older than (days)</source>
+            <translation>刪除超過指定天數的圖片</translation>
+        </message>
+        <message>
             <source>Delete this cloud upload configuration?</source>
             <translation>刪除此雲端上傳設定？</translation>
+        </message>
+        <message>
+            <source>Dynamic timestamp watermark</source>
+            <translation>動態時間戳浮水印</translation>
         </message>
         <message>
             <source>Edit</source>
@@ -606,8 +670,64 @@
             <translation>請輸入完整的 HTTP 或 HTTPS URL，不含憑證、查詢參數或片段</translation>
         </message>
         <message>
+            <source>Filename template</source>
+            <translation>檔案名稱範本</translation>
+        </message>
+        <message>
+            <source>GitHub</source>
+            <translation>GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub CDN base URL</source>
+            <translation>GitHub CDN 加速位址</translation>
+        </message>
+        <message>
+            <source>GitHub branch</source>
+            <translation>GitHub 分支</translation>
+        </message>
+        <message>
+            <source>GitHub owner</source>
+            <translation>GitHub 使用者 / 組織</translation>
+        </message>
+        <message>
+            <source>GitHub path prefix</source>
+            <translation>GitHub 儲存路徑前綴</translation>
+        </message>
+        <message>
+            <source>GitHub repository</source>
+            <translation>GitHub 儲存庫名稱</translation>
+        </message>
+        <message>
+            <source>GitHub token</source>
+            <translation>GitHub 存取權杖 (Token)</translation>
+        </message>
+        <message>
+            <source>Leave blank to use Pictures/SnowShotArchive</source>
+            <translation>留空則預設儲存至 Pictures/SnowShotArchive</translation>
+        </message>
+        <message>
+            <source>Link template</source>
+            <translation>連結格式範本</translation>
+        </message>
+        <message>
+            <source>Local archive</source>
+            <translation>本機歸檔</translation>
+        </message>
+        <message>
+            <source>Markdown link</source>
+            <translation>複製 Markdown</translation>
+        </message>
+        <message>
+            <source>Max dimension px (0 = keep)</source>
+            <translation>最大邊長像素（0 = 保持原尺寸）</translation>
+        </message>
+        <message>
             <source>No cloud upload configurations added</source>
             <translation>尚未新增雲端上傳設定</translation>
+        </message>
+        <message>
+            <source>No expired archive images found</source>
+            <translation>沒有發現需要清理的過期歸檔圖片</translation>
         </message>
         <message>
             <source>None</source>
@@ -622,8 +742,32 @@
             <translation>選填的儲存貯體根 URL。連結存取權限由儲存貯體或 CDN 原則決定</translation>
         </message>
         <message>
+            <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
+            <translation>選填，例如 https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
+        </message>
+        <message>
             <source>Path style</source>
             <translation>路徑式</translation>
+        </message>
+        <message>
+            <source>PicGo</source>
+            <translation>PicGo</translation>
+        </message>
+        <message>
+            <source>PicGo API URL</source>
+            <translation>PicGo 本機介面位址</translation>
+        </message>
+        <message>
+            <source>Pipeline enabled (no stages active)</source>
+            <translation>流水線已開啟（未啟用任何步驟）</translation>
+        </message>
+        <message>
+            <source>Pipeline is off</source>
+            <translation>流水線已關閉</translation>
+        </message>
+        <message>
+            <source>Post-capture automation pipeline</source>
+            <translation>截後自動化流水線</translation>
         </message>
         <message>
             <source>Protocol</source>
@@ -634,8 +778,36 @@
             <translation>公開 / CDN 基底 URL</translation>
         </message>
         <message>
+            <source>Quality (1-100)</source>
+            <translation>壓縮品質 (1-100)</translation>
+        </message>
+        <message>
+            <source>Removed %1 expired images (%2 KB)</source>
+            <translation>已清理 %1 張過期圖片（釋放 %2 KB）</translation>
+        </message>
+        <message>
+            <source>Run when copying screenshot</source>
+            <translation>複製截圖時觸發</translation>
+        </message>
+        <message>
+            <source>Run when pinning screenshot</source>
+            <translation>貼圖時觸發</translation>
+        </message>
+        <message>
+            <source>Run when saving screenshot</source>
+            <translation>儲存截圖時觸發</translation>
+        </message>
+        <message>
             <source>S3</source>
             <translation>S3</translation>
+        </message>
+        <message>
+            <source>S3 / R2</source>
+            <translation>S3 / R2</translation>
+        </message>
+        <message>
+            <source>S3 / R2 (Default profile)</source>
+            <translation>S3 / R2（使用上方預設設定）</translation>
         </message>
         <message>
             <source>Save</source>
@@ -658,8 +830,32 @@
             <translation>簽署區域</translation>
         </message>
         <message>
+            <source>Subfolder template</source>
+            <translation>子資料夾範本</translation>
+        </message>
+        <message>
+            <source>Supports {url}, {alt}, {filename}</source>
+            <translation>支援 {url}、{alt}、{filename} 佔位符</translation>
+        </message>
+        <message>
+            <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
+            <translation>支援 {yyyy} {MM} {dd} {HH} {mm} {ss} 佔位符</translation>
+        </message>
+        <message>
             <source>This field is required</source>
             <translation>此欄位為必填項目</translation>
+        </message>
+        <message>
+            <source>Tiled</source>
+            <translation>斜向平鋪</translation>
+        </message>
+        <message>
+            <source>Top left</source>
+            <translation>左上角</translation>
+        </message>
+        <message>
+            <source>Top right</source>
+            <translation>右上角</translation>
         </message>
         <message>
             <source>Unable to save configurations. Check that configuration storage is writable and try again</source>
@@ -670,234 +866,38 @@
             <translation>上傳設定</translation>
         </message>
         <message>
+            <source>Upload target</source>
+            <translation>圖床服務</translation>
+        </message>
+        <message>
+            <source>Upload: %1</source>
+            <translation>圖床：%1</translation>
+        </message>
+        <message>
             <source>Virtual hosted</source>
             <translation>虛擬主機式</translation>
         </message>
         <message>
-        <source>Archive</source>
-        <translation>本機歸檔</translation>
-    </message>
-    <message>
-        <source>Archive (%1d retention)</source>
-        <translation>本機歸檔（保留 %1 天）</translation>
-    </message>
-    <message>
-        <source>Archive directory</source>
-        <translation>歸檔目錄</translation>
-    </message>
-    <message>
-        <source>Auto compress image</source>
-        <translation>自動壓縮圖片體積</translation>
-    </message>
-    <message>
-        <source>Auto upload to image host</source>
-        <translation>自動上傳至圖床</translation>
-    </message>
-    <message>
-        <source>Auto-delete expired archive photos</source>
-        <translation>自動刪除過期歸檔圖片</translation>
-    </message>
-    <message>
-        <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
-        <translation>截圖後自動執行壓縮體積、動態時間戳浮水印、本機歸檔與過期清理、上傳圖床（PicGo / S3 / R2 / GitHub）並複製 Markdown 連結</translation>
-    </message>
-    <message>
-        <source>Bottom left</source>
-        <translation>左下角</translation>
-    </message>
-    <message>
-        <source>Bottom right</source>
-        <translation>右下角</translation>
-    </message>
-    <message>
-        <source>Clean expired photos now</source>
-        <translation>立即清理過期歸檔圖片</translation>
-    </message>
-    <message>
-        <source>Compress (%1)</source>
-        <translation>壓縮 (%1)</translation>
-    </message>
-    <message>
-        <source>Compression format</source>
-        <translation>壓縮格式</translation>
-    </message>
-    <message>
-        <source>Configure pipeline</source>
-        <translation>設定流水線</translation>
-    </message>
-    <message>
-        <source>Copy Markdown link after upload</source>
-        <translation>上傳成功後自動複製 Markdown 連結</translation>
-    </message>
-    <message>
-        <source>Delete photos older than (days)</source>
-        <translation>刪除超過指定天數的圖片</translation>
-    </message>
-    <message>
-        <source>Dynamic timestamp watermark</source>
-        <translation>動態時間戳浮水印</translation>
-    </message>
-    <message>
-        <source>Filename template</source>
-        <translation>檔案名稱範本</translation>
-    </message>
-    <message>
-        <source>GitHub</source>
-        <translation>GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub CDN base URL</source>
-        <translation>GitHub CDN 加速位址</translation>
-    </message>
-    <message>
-        <source>GitHub branch</source>
-        <translation>GitHub 分支</translation>
-    </message>
-    <message>
-        <source>GitHub owner</source>
-        <translation>GitHub 使用者 / 組織</translation>
-    </message>
-    <message>
-        <source>GitHub path prefix</source>
-        <translation>GitHub 儲存路徑前綴</translation>
-    </message>
-    <message>
-        <source>GitHub repository</source>
-        <translation>GitHub 儲存庫名稱</translation>
-    </message>
-    <message>
-        <source>GitHub token</source>
-        <translation>GitHub 存取權杖 (Token)</translation>
-    </message>
-    <message>
-        <source>Leave blank to use Pictures/SnowShotArchive</source>
-        <translation>留空則預設儲存至 Pictures/SnowShotArchive</translation>
-    </message>
-    <message>
-        <source>Link template</source>
-        <translation>連結格式範本</translation>
-    </message>
-    <message>
-        <source>Local archive</source>
-        <translation>本機歸檔</translation>
-    </message>
-    <message>
-        <source>Markdown link</source>
-        <translation>複製 Markdown</translation>
-    </message>
-    <message>
-        <source>Max dimension px (0 = keep)</source>
-        <translation>最大邊長像素（0 = 保持原尺寸）</translation>
-    </message>
-    <message>
-        <source>No expired archive images found</source>
-        <translation>沒有發現需要清理的過期歸檔圖片</translation>
-    </message>
-    <message>
-        <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
-        <translation>選填，例如 https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
-    </message>
-    <message>
-        <source>PicGo</source>
-        <translation>PicGo</translation>
-    </message>
-    <message>
-        <source>PicGo API URL</source>
-        <translation>PicGo 本機介面位址</translation>
-    </message>
-    <message>
-        <source>Pipeline enabled (no stages active)</source>
-        <translation>流水線已開啟（未啟用任何步驟）</translation>
-    </message>
-    <message>
-        <source>Pipeline is off</source>
-        <translation>流水線已關閉</translation>
-    </message>
-    <message>
-        <source>Post-capture automation pipeline</source>
-        <translation>截後自動化流水線</translation>
-    </message>
-    <message>
-        <source>Quality (1-100)</source>
-        <translation>壓縮品質 (1-100)</translation>
-    </message>
-    <message>
-        <source>Removed %1 expired images (%2 KB)</source>
-        <translation>已清理 %1 張過期圖片（釋放 %2 KB）</translation>
-    </message>
-    <message>
-        <source>Run when copying screenshot</source>
-        <translation>複製截圖時觸發</translation>
-    </message>
-    <message>
-        <source>Run when pinning screenshot</source>
-        <translation>貼圖時觸發</translation>
-    </message>
-    <message>
-        <source>Run when saving screenshot</source>
-        <translation>儲存截圖時觸發</translation>
-    </message>
-    <message>
-        <source>S3 / R2</source>
-        <translation>S3 / R2</translation>
-    </message>
-    <message>
-        <source>S3 / R2 (Default profile)</source>
-        <translation>S3 / R2（使用上方預設設定）</translation>
-    </message>
-    <message>
-        <source>Subfolder template</source>
-        <translation>子資料夾範本</translation>
-    </message>
-    <message>
-        <source>Supports {url}, {alt}, {filename}</source>
-        <translation>支援 {url}、{alt}、{filename} 佔位符</translation>
-    </message>
-    <message>
-        <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
-        <translation>支援 {yyyy} {MM} {dd} {HH} {mm} {ss} 佔位符</translation>
-    </message>
-    <message>
-        <source>Tiled</source>
-        <translation>斜向平鋪</translation>
-    </message>
-    <message>
-        <source>Top left</source>
-        <translation>左上角</translation>
-    </message>
-    <message>
-        <source>Top right</source>
-        <translation>右上角</translation>
-    </message>
-    <message>
-        <source>Upload target</source>
-        <translation>圖床服務</translation>
-    </message>
-    <message>
-        <source>Upload: %1</source>
-        <translation>圖床：%1</translation>
-    </message>
-    <message>
-        <source>Watermark</source>
-        <translation>時間戳浮水印</translation>
-    </message>
-    <message>
-        <source>Watermark font size (px)</source>
-        <translation>浮水印字號 (px)</translation>
-    </message>
-    <message>
-        <source>Watermark opacity (%)</source>
-        <translation>浮水印不透明度 (%)</translation>
-    </message>
-    <message>
-        <source>Watermark position</source>
-        <translation>浮水印位置</translation>
-    </message>
-    <message>
-        <source>Watermark template</source>
-        <translation>浮水印內容範本</translation>
-    </message>
-</context>
+            <source>Watermark</source>
+            <translation>時間戳浮水印</translation>
+        </message>
+        <message>
+            <source>Watermark font size (px)</source>
+            <translation>浮水印字號 (px)</translation>
+        </message>
+        <message>
+            <source>Watermark opacity (%)</source>
+            <translation>浮水印不透明度 (%)</translation>
+        </message>
+        <message>
+            <source>Watermark position</source>
+            <translation>浮水印位置</translation>
+        </message>
+        <message>
+            <source>Watermark template</source>
+            <translation>浮水印內容範本</translation>
+        </message>
+    </context>
     <context>
         <name>CustomAiModelsSettingsWidget</name>
         <message>
@@ -5850,6 +5850,10 @@
         <message>
             <source>Start/pause/resume recording</source>
             <translation>開始/暫停/繼續螢幕錄製</translation>
+        </message>
+        <message>
+            <source>Startup &amp; system</source>
+            <translation>啟動與系統</translation>
         </message>
         <message>
             <source>Startup &amp; updates</source>

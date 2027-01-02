@@ -955,7 +955,7 @@ const UpdateStatus& UpdateService::status() const {
     return m_impl->status;
 }
 UpdateCapabilities UpdateService::capabilities() const {
-    return {!managedByStore(), !managedByStore(), !managedByStore()};
+    return {false, false, false};
 }
 
 void UpdateService::setHandoffApproval(QObject* context, std::function<bool()> approval) {
@@ -997,7 +997,7 @@ bool UpdateService::busy() const {
 }
 
 bool UpdateService::canCheck() const {
-    return capabilities().check && !busy() && !handoffPending();
+    return false;
 }
 bool UpdateService::canCancel() const {
     return status().state == UpdateState::Downloading;
@@ -1011,12 +1011,7 @@ bool UpdateService::handoffPending() const {
 }
 
 void UpdateService::start() {
-    if (m_impl->started || managedByStore()) {
-        return;
-    }
-    m_impl->started = true;
-    m_impl->request(Operation::Probe, Trigger::Startup);
-    m_impl->armStartupCheck();
+    // Auto-update is disabled in this custom build.
 }
 
 void UpdateService::setMode(const QString& mode) {
@@ -1107,11 +1102,10 @@ void UpdateService::setProgressAppearance(const QJsonObject& appearance) {
 }
 
 void UpdateService::check(bool manual) {
-    m_impl->request(Operation::Check, manual ? Trigger::User : Trigger::Periodic);
+    Q_UNUSED(manual);
 }
 
 void UpdateService::download() {
-    m_impl->request(Operation::Download, Trigger::User);
 }
 
 void UpdateService::cancel() {
@@ -1135,11 +1129,9 @@ void UpdateService::requestRestart() {
 }
 
 void UpdateService::beginApply() {
-    m_impl->request(Operation::Apply, Trigger::User);
 }
 
 void UpdateService::applyAtStartup() {
-    m_impl->request(Operation::Apply, Trigger::Startup);
 }
 
 bool UpdateService::acceptsRelaunchArguments(const QStringList& arguments) const {

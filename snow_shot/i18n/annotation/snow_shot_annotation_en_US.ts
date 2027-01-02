@@ -379,6 +379,10 @@
             <translation>Copy immediately after recognition</translation>
         </message>
         <message>
+            <source>Copy mode</source>
+            <translation>Copy mode</translation>
+        </message>
+        <message>
             <source>Copy recording</source>
             <translation>Copy recording</translation>
         </message>
@@ -1029,6 +1033,10 @@
         <message>
             <source>Offline model</source>
             <translation>Offline model</translation>
+        </message>
+        <message>
+            <source>Omnidirectional scrolling</source>
+            <translation>Omnidirectional scrolling</translation>
         </message>
         <message>
             <source>Only available for multi-region selections</source>
@@ -1719,6 +1727,10 @@
             <translation>Trim video</translation>
         </message>
         <message>
+            <source>Turn on to select and copy recognized text or formulas; turn off to drag freely</source>
+            <translation>Turn on to select and copy recognized text or formulas; turn off to drag freely</translation>
+        </message>
+        <message>
             <source>Undo</source>
             <translation>Undo</translation>
         </message>
@@ -1859,11 +1871,7 @@
             <source>μm</source>
             <translation>μm</translation>
         </message>
-        <message>
-        <source>Omnidirectional scrolling</source>
-        <translation>Omnidirectional scrolling</translation>
-    </message>
-</context>
+    </context>
     <context>
         <name>SerialNumberToolbar</name>
         <message>

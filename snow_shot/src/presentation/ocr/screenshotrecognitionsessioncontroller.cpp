@@ -5218,7 +5218,8 @@ void ScreenshotRecognitionSessionController::startLatexRecognition() {
             content()->clearRecognitionError();
 
         const auto launchOfflineLatex =
-            [this, generation, key](std::shared_ptr<ScreenshotOcrPresentation> fallbackOcr) {
+            [this, generation, key](std::shared_ptr<ScreenshotOcrPresentation> fallbackOcr,
+                                    bool allowOcrRetryOnFailure) {
                 if (generation != m_latexGeneration || key != recognitionCacheKey(Mode::Latex))
                     return;
                 auto cancelled = std::make_shared<std::atomic_bool>(false);
@@ -5231,7 +5232,8 @@ void ScreenshotRecognitionSessionController::startLatexRecognition() {
                 const QRectF canvasRect = m_target.canvasRect;
                 QThreadPool::globalInstance()->start(snow_shot::runtime::trackRuntimeWork(
                     [guard, generation, key, image, canvasRect,
-                     fallbackOcr = std::move(fallbackOcr), cancelled]() mutable {
+                     fallbackOcr = std::move(fallbackOcr), allowOcrRetryOnFailure,
+                     cancelled]() mutable {
                         snow_shot::platform::applyApplicationQoSToCurrentThread();
                         const auto result = snow_shot::presentation::recognizeOfflineLatex(
                             image, fallbackOcr.get(), canvasRect, {}, cancelled.get());
@@ -5239,13 +5241,66 @@ void ScreenshotRecognitionSessionController::startLatexRecognition() {
                             QMetaObject::invokeMethod(
                                 app,
                                 snow_shot::runtime::trackRuntimeWork(
-                                    [guard, generation, key, cancelled,
+                                    [guard, generation, key, cancelled, allowOcrRetryOnFailure,
                                      result = std::move(result)]() mutable {
                                         if (!guard || cancelled->load(std::memory_order_acquire) ||
                                             generation != guard->m_latexGeneration)
                                             return;
                                         guard->m_offlineLatexBusy = false;
                                         guard->m_offlineLatexCancellation.reset();
+                                        if (!result.succeeded() && allowOcrRetryOnFailure &&
+                                            guard->m_recognition != nullptr &&
+                                            key == guard->recognitionCacheKey(Mode::Latex)) {
+                                            ScreenshotOcrRequest retryRequest;
+                                            retryRequest.image = guard->m_target.image;
+                                            retryRequest.canvasRect = guard->m_target.canvasRect;
+                                            retryRequest.priority =
+                                                ScreenshotOcrRequestPriority::Interactive;
+                                            retryRequest.rendering = ScreenshotOcrRendering::None;
+                                            const auto retryDone = std::make_shared<bool>(false);
+                                            const QString originalError = result.error;
+                                            const auto retryToken = guard->m_recognition->recognize(
+                                                std::move(retryRequest), guard.data(),
+                                                [guard, generation, key, retryDone, originalError](
+                                                    ScreenshotOcrRecognitionResult ocrResult) {
+                                                    *retryDone = true;
+                                                    if (!guard)
+                                                        return;
+                                                    if (generation == guard->m_latexGeneration)
+                                                        guard->m_offlineLatexOcrToken = 0;
+                                                    if (generation != guard->m_latexGeneration ||
+                                                        key != guard->recognitionCacheKey(
+                                                                   Mode::Latex))
+                                                        return;
+                                                    SnowShotLatexResult fallbackLatex;
+                                                    if (ocrResult.error.isEmpty() &&
+                                                        ocrResult.presentation != nullptr) {
+                                                        const auto reconstructed =
+                                                            snow_shot::presentation::
+                                                                reconstructOfflineLatexFromOcr(
+                                                                    guard->m_target.image,
+                                                                    *ocrResult.presentation,
+                                                                    guard->m_target.canvasRect);
+                                                        fallbackLatex.latex = reconstructed.latex;
+                                                        fallbackLatex.error = reconstructed.error;
+                                                    } else {
+                                                        fallbackLatex.error =
+                                                            originalError.isEmpty()
+                                                                ? ocrResult.error
+                                                                : originalError;
+                                                    }
+                                                    guard->handleLatexOutput(
+                                                        generation, key, std::move(fallbackLatex));
+                                                });
+                                            if (!guard)
+                                                return;
+                                            guard->m_offlineLatexOcrToken =
+                                                *retryDone ? 0 : retryToken;
+                                            if (!guard->updateBusyState())
+                                                return;
+                                            if (retryToken != 0 || *retryDone)
+                                                return;
+                                        }
                                         SnowShotLatexResult latexResult;
                                         latexResult.latex = result.latex;
                                         latexResult.error = result.error;
@@ -5257,14 +5312,18 @@ void ScreenshotRecognitionSessionController::startLatexRecognition() {
                     }));
             };
 
+        const auto cachedText = m_textCache.constFind(m_target.key);
+        const std::shared_ptr<ScreenshotOcrPresentation> cachedPresentation =
+            (cachedText != m_textCache.cend() && cachedText->presentation != nullptr)
+                ? cachedText->presentation
+                : nullptr;
         const auto discovered = snow_shot::presentation::discoverOfflineLatexModels();
         if (discovered.hasOnnxModel()) {
-            launchOfflineLatex(nullptr);
+            launchOfflineLatex(cachedPresentation, cachedPresentation == nullptr);
             return;
         }
-        if (const auto cachedText = m_textCache.constFind(m_target.key);
-            cachedText != m_textCache.cend() && cachedText->presentation != nullptr) {
-            launchOfflineLatex(cachedText->presentation);
+        if (cachedPresentation != nullptr) {
+            launchOfflineLatex(cachedPresentation, false);
             return;
         }
         if (m_recognition == nullptr) {
@@ -5295,7 +5354,7 @@ void ScreenshotRecognitionSessionController::startLatexRecognition() {
                         return;
                     return;
                 }
-                launchOfflineLatex(std::move(ocrResult.presentation));
+                launchOfflineLatex(std::move(ocrResult.presentation), false);
             });
         if (!lifetime)
             return;
@@ -5758,7 +5817,8 @@ void ScreenshotRecognitionSessionController::handleLatexOutput(quint64 generatio
         const auto previousSession = m_latexCache.value(key);
         ScreenshotLatexRecognitionEntry entry;
         entry.model = resolvedRecognitionModel(Mode::Latex);
-        entry.modelFingerprint = m_tableRecognition->modelFingerprint(entry.model);
+        entry.modelFingerprint =
+            m_tableRecognition ? m_tableRecognition->modelFingerprint(entry.model) : QString();
         entry.result = result;
         m_latexEntries.insert(key, std::move(entry));
         m_latexEntryTargets.insert(key, m_target.key);

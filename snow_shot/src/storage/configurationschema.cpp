@@ -4,6 +4,7 @@
 #include "snow_shot/mouseoperations.h"
 #include "snow_shot/platform/applicationpath.h"
 #include "snow_shot/storage/configurationschema.h"
+#include "snow_shot/storage/internalpaths.h"
 #include "snow_shot/storage/drawingcursor.h"
 #include "snow_shot/storage/shortcutmigration.h"
 #include "snow_shot/storage/exporttasks.h"
@@ -36,6 +37,7 @@
 #include "snow_shot/shortcuts/screenshotregiontypeshortcut.h"
 #include "snow_draw_engine.h"
 
+#include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -234,6 +236,16 @@ constexpr SchemaString kSkinPositionsData[] = {u"top_left",    u"top_center",   
 const QStringList kSkinPositions = schemaStrings(kSkinPositionsData);
 
 QString defaultOutputDirectory(QStandardPaths::StandardLocation primary) {
+    QString installDir = storageLayout().executableDirectory;
+    if (installDir.isEmpty()) {
+        installDir = inspectStorageLayout().executableDirectory;
+    }
+    if (!installDir.isEmpty() && canWriteExistingDirectory(installDir)) {
+        const QString folderName = primary == QStandardPaths::MoviesLocation
+                                       ? QStringLiteral("recordings")
+                                       : QStringLiteral("screenshots");
+        return QDir::cleanPath(QDir(installDir).filePath(folderName));
+    }
     QString root = QStandardPaths::writableLocation(primary);
     if (root.isEmpty()) {
         root = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
@@ -1552,7 +1564,7 @@ constexpr SchemaEntryDescriptor kEntryDescriptors[] = {
      ConfigurationValueKind::Boolean},
     {u"pin_to_screen/automatic_text_recognition", booleanDefault(!app::edition::isMini),
      ConfigurationValueKind::Boolean},
-    {u"pin_to_screen/text_selection_on_recognition_results", booleanDefault(true),
+    {u"pin_to_screen/text_selection_on_recognition_results", booleanDefault(false),
      ConfigurationValueKind::Boolean},
     {u"pin_to_screen/rectangular_text_selection_when_displayed", booleanDefault(true),
      ConfigurationValueKind::Boolean},

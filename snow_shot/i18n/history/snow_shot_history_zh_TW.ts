@@ -2487,6 +2487,10 @@ Files:
             <translation>顯示邊框</translation>
         </message>
         <message>
+            <source>Show editing toolbar</source>
+            <translation>顯示編輯列</translation>
+        </message>
+        <message>
             <source>Show main interface</source>
             <translation>顯示主介面</translation>
         </message>

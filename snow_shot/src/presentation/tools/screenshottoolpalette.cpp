@@ -1832,6 +1832,7 @@ bool ScreenshotToolPalette::setSecondaryToolbarVisibility(bool actionToolbarVisi
     const bool recognitionControlsMatch =
         (m_showOriginalImageButton == nullptr ||
          m_showOriginalImageButton->isHidden() == !originalVisible) &&
+        (m_copyModeCheckbox == nullptr || m_copyModeCheckbox->isHidden() == !originalVisible) &&
         (m_moveActionControls == nullptr || m_moveActionControls->isHidden() == !moveVisible) &&
         (m_textEditButton == nullptr || m_textEditButton->isHidden() == !ocrVisible) &&
         (m_copyAfterRecognitionCheckbox == nullptr ||
@@ -1861,7 +1862,11 @@ bool ScreenshotToolPalette::setSecondaryToolbarVisibility(bool actionToolbarVisi
 
     if (m_showOriginalImageButton != nullptr) {
         m_showOriginalImageButton->setVisible(originalVisible);
-        setStyleToolbarSpacingVisible(m_showOriginalImageSpacing, originalVisible && !qrVisible);
+        setStyleToolbarSpacingVisible(m_showOriginalImageSpacing, originalVisible);
+    }
+    if (m_copyModeCheckbox != nullptr) {
+        m_copyModeCheckbox->setVisible(originalVisible);
+        setStyleToolbarSpacingVisible(m_copyModeSpacer, originalVisible && !qrVisible);
     }
     m_actionToolbarTargetVisible = actionToolbarVisible;
     m_styleToolbarTargetVisible = styleToolbarVisible;
@@ -3235,6 +3240,7 @@ void ScreenshotToolPalette::resetRecognitionState() {
         setShowOriginalImage(false);
         updateHistoryActionAvailability();
     }
+    setCopyModeEnabled(false);
     refreshRecognitionModelSelect();
 }
 
@@ -4889,7 +4895,7 @@ void ScreenshotToolPalette::retranslateUi() {
         m_scrollingAutoScrollIntervalEditor->setValueSuffix(tr("ms", "Auto-scroll interval unit"));
         updateScrollingAutoScrollDirection();
     }
-    if (m_scrollingRecognitionControls || m_copyAfterRecognitionCheckbox) {
+    if (m_scrollingRecognitionControls || m_copyAfterRecognitionCheckbox || m_copyModeCheckbox) {
         updateActionCheckboxMetrics();
         applyCumulativeStyleLayoutMetrics(m_selectActionPanel);
         updateToolbarGeometry();
@@ -8451,6 +8457,8 @@ void ScreenshotToolPalette::clearSecondaryResourceBindings() {
     m_pendingDrawTemplatePayload.clear();
     m_showOriginalImageButton = nullptr;
     m_showOriginalImageSpacing = nullptr;
+    m_copyModeCheckbox = nullptr;
+    m_copyModeSpacer = nullptr;
     m_textEditButton = nullptr;
     m_textTranslateButton = nullptr;
     m_jumpToTranslationPageButton = nullptr;
@@ -9349,6 +9357,18 @@ void ScreenshotToolPalette::setShowOriginalImage(bool show) {
     }
 }
 
+void ScreenshotToolPalette::setCopyModeEnabled(bool enabled) {
+    m_copyModeEnabled = enabled;
+    if (m_copyModeCheckbox != nullptr) {
+        const QSignalBlocker blocker(m_copyModeCheckbox);
+        m_copyModeCheckbox->setChecked(enabled);
+    }
+}
+
+bool ScreenshotToolPalette::copyModeEnabled() const {
+    return m_copyModeEnabled;
+}
+
 void ScreenshotToolPalette::createShowOriginalImageButton() {
     if (m_showOriginalImageButton != nullptr) {
         return;
@@ -9360,10 +9380,23 @@ void ScreenshotToolPalette::createShowOriginalImageButton() {
     m_showOriginalImageButton->setObjectName(QStringLiteral("screenshotShowOriginalImageButton"));
     m_showOriginalImageSpacing = addStyleToolbarSpacing(m_selectActionLayout, STYLE_ITEM_SPACING);
     m_selectActionLayout->removeItem(m_showOriginalImageSpacing);
+    m_copyModeCheckbox = new adqt::widgets::AdCheckbox(m_selectActionPanel);
+    m_copyModeCheckbox->setObjectName(QStringLiteral("screenshotRecognitionCopyModeCheckbox"));
+    m_copyModeCheckbox->setFocusPolicy(Qt::NoFocus);
+    m_copyModeCheckbox->setChecked(m_copyModeEnabled);
+    m_copyModeSpacer = addStyleToolbarSpacing(m_selectActionLayout, STYLE_ITEM_SPACING);
+    m_selectActionLayout->removeItem(m_copyModeSpacer);
     m_selectActionLayout->insertWidget(0, m_showOriginalImageButton);
     m_selectActionLayout->insertSpacerItem(1, m_showOriginalImageSpacing);
+    m_selectActionLayout->insertWidget(2, m_copyModeCheckbox);
+    m_selectActionLayout->insertSpacerItem(3, m_copyModeSpacer);
     connect(m_showOriginalImageButton, &adqt::widgets::AdButton::clicked, this,
             [this]() { emit showOriginalImageRequested(!m_recognition.showOriginalImage); });
+    connect(m_copyModeCheckbox, &adqt::widgets::AdCheckbox::toggled, this, [this](bool enabled) {
+        m_copyModeEnabled = enabled;
+        emit copyModeToggled(enabled);
+    });
+    updateActionCheckboxMetrics();
     setShowOriginalImage(m_recognition.showOriginalImage);
 }
 
@@ -10321,6 +10354,14 @@ void ScreenshotToolPalette::updateActionCheckboxMetrics() {
         }
     };
 
+    if (auto* checkbox = m_copyModeCheckbox) {
+        updateCheckbox(checkbox, tr("Copy mode"));
+        const QString description =
+            tr("Turn on to select and copy recognized text or formulas; turn off to drag freely");
+        checkbox->setToolTip(description);
+        checkbox->setAccessibleDescription(description);
+        updateWidth(checkbox, checkbox->sizeHint().width());
+    }
     if (auto* checkbox = m_copyAfterRecognitionCheckbox) {
         updateCheckbox(checkbox, tr("Copy immediately after recognition"));
         updateWidth(checkbox, checkbox->sizeHint().width());

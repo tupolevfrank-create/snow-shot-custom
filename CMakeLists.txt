@@ -26,7 +26,7 @@ set(SNOW_SHOT_VERSION_NUMERIC "${CMAKE_MATCH_1}")
 set(SNOW_SHOT_DISTRIBUTION_CHANNEL "standalone" CACHE STRING
     "Snow Shot Windows distribution channel: standalone or store.")
 set_property(CACHE SNOW_SHOT_DISTRIBUTION_CHANNEL PROPERTY STRINGS standalone store)
-set(SNOW_SHOT_PRIVACY_POLICY_URL "https://snowshot.top/privacy.html" CACHE STRING
+set(SNOW_SHOT_PRIVACY_POLICY_URL "https://localhost/privacy" CACHE STRING
     "Public HTTPS privacy policy URL for Snow Shot.")
 if(NOT SNOW_SHOT_PRIVACY_POLICY_URL MATCHES "^https://[A-Za-z0-9][A-Za-z0-9./_-]*$")
     message(FATAL_ERROR "SNOW_SHOT_PRIVACY_POLICY_URL must be a public HTTPS URL")
@@ -53,9 +53,9 @@ set(SNOW_SHOT_EXECUTABLE_NAME "snow_shot")
 set(SNOW_SHOT_VENDOR "Snow Apps")
 set(SNOW_SHOT_DESCRIPTION
     "A screenshot utility for capturing, annotating, pinning, and recognizing screen content.")
-set(SNOW_SHOT_HOMEPAGE_URL "https://snowshot.top")
-set(SNOW_SHOT_SUPPORT_EMAIL "chao@mgchao.top")
-set(SNOW_SHOT_COPYRIGHT "Copyright (C) 2025-2026 mg-chao")
+set(SNOW_SHOT_HOMEPAGE_URL "")
+set(SNOW_SHOT_SUPPORT_EMAIL "")
+set(SNOW_SHOT_COPYRIGHT "Custom Offline Edition")
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

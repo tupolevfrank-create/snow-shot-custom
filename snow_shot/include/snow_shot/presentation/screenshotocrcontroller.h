@@ -111,6 +111,8 @@ class ScreenshotOcrController final : public QObject {
     void redoTextEdit();
 
     void setShowOriginalImage(bool show);
+    void setCopyModeEnabled(bool enabled);
+    [[nodiscard]] bool copyModeEnabled() const;
     void beginTextEditing();
     void toggleTextEditing();
     void beginTextTranslation();
@@ -183,6 +185,7 @@ class ScreenshotOcrController final : public QObject {
     std::shared_ptr<ScreenshotOcrPresentation> m_backgroundPresentation;
     Mode m_mode = Mode::Text;
     bool m_active = false;
+    bool m_copyModeEnabled = false;
     quint64 m_activationId = 0;
 };
 

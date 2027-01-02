@@ -145,6 +145,8 @@ class ScreenshotRecognitionWindow final : public QWidget {
                                                const QRectF& canvasSelection);
 
     void setShowOriginalImage(bool show);
+    void setCopyModeEnabled(bool enabled);
+    [[nodiscard]] bool copyModeEnabled() const;
     [[nodiscard]] bool showsOcrLayer() const;
     void setOriginalImagePreviewEnabled(bool enabled, bool preferLeft = false);
     [[nodiscard]] bool originalImagePreviewEnabled() const;
@@ -347,6 +349,7 @@ class ScreenshotRecognitionWindow final : public QWidget {
     QWidget* m_recognitionErrorPage = nullptr;
     adqt::widgets::AdButton* m_recognitionRetry = nullptr;
     bool m_showOriginalImage = false;
+    bool m_copyModeEnabled = true;
     QStackedLayout* m_stack = nullptr;
     ScreenshotOcrTextLayer* m_textLayer = nullptr;
     QWidget* m_textEditorContainer = nullptr;

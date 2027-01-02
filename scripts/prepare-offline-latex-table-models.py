@@ -140,8 +140,8 @@ def install_latex_model(target_root: Path, hf_endpoint: str) -> None:
         "trim_margins": True,
         "mean": [0.5, 0.5, 0.5],
         "std": [0.5, 0.5, 0.5],
-        "bos_token_id": 0,
-        "pad_token_id": 1,
+        "bos_token_id": 1,
+        "pad_token_id": 0,
         "eos_token_id": 2,
         "max_length": 512,
     }

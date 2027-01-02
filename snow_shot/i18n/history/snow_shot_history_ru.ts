@@ -2511,6 +2511,10 @@ Files:
             <translation>Показать границу</translation>
         </message>
         <message>
+            <source>Show editing toolbar</source>
+            <translation>Показать панель редактирования</translation>
+        </message>
+        <message>
             <source>Show main interface</source>
             <translation>Показать главное окно</translation>
         </message>

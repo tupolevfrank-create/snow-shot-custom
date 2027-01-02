@@ -659,6 +659,13 @@ QString ScreenshotPostCapturePipeline::resolvedArchiveDirectory(
     const PostCapturePipelineConfig& config) {
     if (!config.archiveDirectory.trimmed().isEmpty())
         return QDir::cleanPath(config.archiveDirectory.trimmed());
+    QString installDir = snow_shot::storage::storageLayout().executableDirectory;
+    if (installDir.isEmpty()) {
+        installDir = snow_shot::storage::inspectStorageLayout().executableDirectory;
+    }
+    if (!installDir.isEmpty() && snow_shot::storage::canWriteExistingDirectory(installDir)) {
+        return QDir::cleanPath(QDir(installDir).filePath(QStringLiteral("screenshots/archive")));
+    }
     QString pictures = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
     if (pictures.isEmpty())
         pictures = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);

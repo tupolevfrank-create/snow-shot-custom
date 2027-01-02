@@ -711,6 +711,7 @@ struct ScreenshotController::Impl final : public ScreenshotToolbarCommandSink,
     void copyTableAsMarkdown() override;
     void openSpreadsheetFile() override;
     void setShowOriginalImage(bool show) override;
+    void setRecognitionCopyMode(bool enabled) override;
     void toggleTextEditing() override;
     void toggleTextTranslation() override;
     void jumpToTranslationPage() override;
@@ -3401,6 +3402,12 @@ void ScreenshotController::Impl::setShowOriginalImage(bool show) {
     }
 }
 
+void ScreenshotController::Impl::setRecognitionCopyMode(bool enabled) {
+    if (m_ocrController != nullptr) {
+        m_ocrController->setCopyModeEnabled(enabled);
+    }
+}
+
 void ScreenshotController::Impl::toggleTextEditing() {
     if (m_ocrController != nullptr)
         m_ocrController->toggleTextEditing();
@@ -4081,12 +4088,15 @@ CaptureActionStart ScreenshotController::Impl::pinSelection(bool userInitiated,
     const bool historyEligible = !isScreenshotRecognitionTool(m_interaction.activeTool());
     // Recognition sees the entire rectangle. Never carry text from excluded pixels
     // into the pin, even when the user switched back to Move before pinning.
+    const bool pinningFromLatex = m_ocrController && m_ocrController->latexModeActive();
     const ScreenshotRecognitionResults recognitionResults =
-        m_ocrController && m_selection.cornerRadius() == 0 && m_selection.rectangular()
+        m_ocrController && !pinningFromLatex && m_selection.cornerRadius() == 0 &&
+                m_selection.rectangular()
             ? m_ocrController->recognitionResultsSnapshot()
             : ScreenshotRecognitionResults{};
     const bool recognitionVisible =
-        m_ocrController && recognitionResults.text.has_value() && m_ocrController->active() &&
+        !pinningFromLatex && m_ocrController && recognitionResults.text.has_value() &&
+        m_ocrController->active() &&
         m_ocrController->mode() == ScreenshotOcrController::Mode::Text &&
         !m_ocrController->editing();
     const bool translationVisible = recognitionVisible && m_ocrController->translating();
@@ -6566,7 +6576,7 @@ CaptureActionStart ScreenshotController::Impl::copySelection(bool userInitiated,
     if (imageAvailability() != ScreenshotImageAvailability::Interactive)
         return {};
     constexpr auto historySource = snow_shot::storage::CaptureHistorySource::CopiedToClipboard;
-    if (m_ocrController && m_ocrController->active())
+    if (m_ocrController && m_ocrController->active() && m_ocrController->copyModeEnabled())
         return copyRecognitionInBackground(CaptureAction::Copy, userInitiated);
     const QPointer<ScreenshotController> exportLifetime(&owner);
     if (!ensureExportFeature() || !m_canvasRuntime.prepareForImageExport() || !exportLifetime)

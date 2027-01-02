@@ -1239,29 +1239,6 @@ SettingsItemDefinition proxyItem() {
     };
 }
 
-SettingsItemDefinition updateModeItem() {
-    SettingsSelectDefinition payload;
-    payload.binding = SettingsSelectBinding::UpdateMode;
-    payload.options = {
-        {QStringLiteral("manual"), settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Manual"))},
-        {QStringLiteral("check"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Check automatically"))},
-#ifndef Q_OS_MACOS
-        {QStringLiteral("download"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Download automatically"))},
-#endif
-        {QStringLiteral("next_launch"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Auto-update on next launch"))},
-    };
-    return {QStringLiteral("updates.mode"),
-            settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Updates")),
-            settingsText(QT_TRANSLATE_NOOP("SettingsCatalog",
-                                           "Choose how updates are downloaded and installed")),
-            {settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Software updates"))},
-            QStringLiteral("updates/mode"),
-            payload};
-}
-
 #ifndef Q_OS_MACOS
 SettingsItemDefinition screenshotApiModeItem() {
     SettingsSelectDefinition payload;
@@ -4637,7 +4614,6 @@ constexpr CatalogItemFactory catalogPageGeneralSectionSystemGeneralItems[] = {
     {contextMenuMergeItem},
     {contextMenuModeItem},
 #endif
-    {updateModeItem},
 };
 
 constexpr CatalogItemFactory catalogPageGeneralSectionCoreItems[] = {
@@ -4668,7 +4644,7 @@ constexpr CatalogSectionRecord catalogPageGeneralSections[] = {
     },
     {
         .id = u"system-general",
-        .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Startup & updates")),
+        .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Startup & system")),
         .description = settingsText(
             QT_TRANSLATE_NOOP("SettingsCatalog", "General system integration settings")),
         .reset = SettingsSectionReset ::SystemGeneral,

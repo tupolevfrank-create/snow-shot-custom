@@ -341,6 +341,11 @@ void ScreenshotOcrController::activate(ScreenshotActiveTool tool) {
     }
 
     m_mode = *mode;
+    m_copyModeEnabled = false;
+    if (auto* toolbar = m_context.overlayCoordinator.toolbar();
+        toolbar != nullptr && toolbar->palette() != nullptr) {
+        toolbar->palette()->setCopyModeEnabled(false);
+    }
     clearOcrBackgroundFromOverlays();
     const bool ready = m_context.captureState.presentationSuppressed || ensureRecognitionWindow();
     // Showing the recognition window can synchronously cancel capture or switch tools.
@@ -352,6 +357,7 @@ void ScreenshotOcrController::activate(ScreenshotActiveTool tool) {
         return;
     }
     if (m_recognitionWindow) {
+        m_recognitionWindow->setCopyModeEnabled(m_copyModeEnabled);
         m_recognitionWindow->clearOcrPresentation();
         m_recognitionWindow->clearTableSession();
         m_recognitionWindow->clearQrContents();
@@ -434,6 +440,21 @@ void ScreenshotOcrController::redoTextEdit() {
 
 void ScreenshotOcrController::setShowOriginalImage(bool show) {
     m_session->setShowOriginalImage(show);
+}
+
+void ScreenshotOcrController::setCopyModeEnabled(bool enabled) {
+    m_copyModeEnabled = enabled;
+    if (auto* toolbar = m_context.overlayCoordinator.toolbar();
+        toolbar != nullptr && toolbar->palette() != nullptr) {
+        toolbar->palette()->setCopyModeEnabled(enabled);
+    }
+    if (m_recognitionWindow != nullptr) {
+        m_recognitionWindow->setCopyModeEnabled(enabled);
+    }
+}
+
+bool ScreenshotOcrController::copyModeEnabled() const {
+    return m_copyModeEnabled;
 }
 
 void ScreenshotOcrController::beginTextEditing() {
@@ -734,6 +755,7 @@ bool ScreenshotOcrController::ensureRecognitionWindow() {
     auto window = std::move(m_recognitionWindow);
     if (!window)
         window = createRecognitionWindow();
+    window->setCopyModeEnabled(m_copyModeEnabled);
     const bool presented = window->present(config);
     if (!self || activation != m_activationId)
         return false;

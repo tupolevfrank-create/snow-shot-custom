@@ -80,6 +80,10 @@
             <translation>Текущая версия: %1</translation>
         </message>
         <message>
+            <source>Custom Offline Edition · Local Build</source>
+            <translation>Локальная офлайн-сборка</translation>
+        </message>
+        <message>
             <source>Details</source>
             <translation>Подробнее</translation>
         </message>
@@ -122,6 +126,10 @@
         <message>
             <source>GitHub</source>
             <translation>GitHub</translation>
+        </message>
+        <message>
+            <source>Local customized offline screenshot utility</source>
+            <translation>Локальная офлайн-утилита для снимков экрана</translation>
         </message>
         <message>
             <source>Microsoft Store</source>
@@ -931,12 +939,24 @@
             <translation>Завершите захват, запись или экспорт перед обновлением</translation>
         </message>
         <message>
+            <source>Open main window</source>
+            <translation>Открыть главное окно</translation>
+        </message>
+        <message>
+            <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>
+            <translation>Работает в фоне. Нажмите горячую клавишу или значок в трее для снимка экрана.</translation>
+        </message>
+        <message>
             <source>Restart failed</source>
             <translation>Не удалось перезапустить</translation>
         </message>
         <message>
             <source>Snow Shot %1 is available. Open About for update options</source>
             <translation>Доступна версия Snow Shot %1. Откройте «О программе», чтобы выбрать способ обновления</translation>
+        </message>
+        <message>
+            <source>Snow Shot is running</source>
+            <translation>Snow Shot запущен</translation>
         </message>
         <message>
             <source>The selected file path is invalid</source>
@@ -946,19 +966,7 @@
             <source>Your settings could not be saved. Please retry before updating</source>
             <translation>Не удалось сохранить настройки. Повторите попытку перед обновлением</translation>
         </message>
-        <message>
-        <source>Open main window</source>
-        <translation>Открыть главное окно</translation>
-    </message>
-    <message>
-        <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>
-        <translation>Работает в фоне. Нажмите горячую клавишу или значок в трее для снимка экрана.</translation>
-    </message>
-    <message>
-        <source>Snow Shot is running</source>
-        <translation>Snow Shot запущен</translation>
-    </message>
-</context>
+    </context>
     <context>
         <name>snow_shot::presentation::RadialMenuPopup</name>
         <message>

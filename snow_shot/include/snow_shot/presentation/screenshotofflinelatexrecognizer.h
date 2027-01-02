@@ -15,6 +15,7 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <optional>
 
 class ScreenshotOcrPresentation;
 
@@ -39,9 +40,9 @@ struct OfflineLatexModelConfig {
     bool grayscale = false;
     std::array<float, 3> mean = {0.5f, 0.5f, 0.5f};
     std::array<float, 3> stdDev = {0.5f, 0.5f, 0.5f};
-    int64_t bosTokenId = 0;
+    int64_t bosTokenId = 1;
     int64_t eosTokenId = 2;
-    int64_t padTokenId = 1;
+    int64_t padTokenId = 0;
     int maxLength = 512;
     bool trimMargins = true;
 };
@@ -56,12 +57,27 @@ class OfflineLatexTokenizer final {
     [[nodiscard]] bool isValid() const {
         return !m_idToToken.isEmpty();
     }
+    [[nodiscard]] std::optional<int64_t> bosTokenId() const {
+        return m_bosTokenId;
+    }
+    [[nodiscard]] std::optional<int64_t> eosTokenId() const {
+        return m_eosTokenId;
+    }
+    [[nodiscard]] std::optional<int64_t> padTokenId() const {
+        return m_padTokenId;
+    }
+    [[nodiscard]] QString tokenForId(int64_t id) const {
+        return m_idToToken.value(id);
+    }
     [[nodiscard]] QString decode(const QVector<int64_t>& tokenIds) const;
     [[nodiscard]] static QString normalizeLatex(QString latex);
 
   private:
     QHash<int64_t, QString> m_idToToken;
     QSet<int64_t> m_specialTokenIds;
+    std::optional<int64_t> m_bosTokenId;
+    std::optional<int64_t> m_eosTokenId;
+    std::optional<int64_t> m_padTokenId;
 };
 
 struct OfflineLatexRecognitionResult {

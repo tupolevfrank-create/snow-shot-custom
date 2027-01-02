@@ -3899,6 +3899,16 @@ void ScreenshotPinnedWindow::createContextMenu() {
     saveAction->setProperty("liveCommand", QStringLiteral("save_as_file"));
     connect(saveAction, &QAction::triggered, this, &ScreenshotPinnedWindow::saveAsFile);
 
+    if (!isLiveWindow() && !animatedImage()) {
+        m_drawingAction =
+            m_contextMenu->addItem(tr("Show editing toolbar"), outlined_icons::Edit());
+        setActionTranslationSource(m_drawingAction, "Show editing toolbar");
+        m_drawingAction->setObjectName(QStringLiteral("screenshotPinnedDrawingAction"));
+        m_drawingAction->setCheckable(true);
+        connect(m_drawingAction, &QAction::toggled, this,
+                [this](bool enabled) { setEditMode(enabled); });
+    }
+
     if (isLiveWindow()) {
         auto* convert = m_contextMenu->addItem(tr("Convert to image"), outlined_icons::FileImage());
         setActionTranslationSource(convert, "Convert to image");
@@ -3982,14 +3992,7 @@ void ScreenshotPinnedWindow::createContextMenu() {
 
     m_contextMenu->addSeparator();
 
-    if (!isLiveWindow() && !animatedImage()) {
-        m_drawingAction = m_contextMenu->addItem(tr("Annotation mode"), outlined_icons::Edit());
-        setActionTranslationSource(m_drawingAction, "Annotation mode");
-        m_drawingAction->setObjectName(QStringLiteral("screenshotPinnedDrawingAction"));
-        m_drawingAction->setCheckable(true);
-        connect(m_drawingAction, &QAction::toggled, this,
-                [this](bool enabled) { setEditMode(enabled); });
-    } else if (animatedImage()) {
+    if (animatedImage()) {
         m_animationToggleAction = m_contextMenu->addItem(tr("Pause"));
         m_animationToggleAction->setObjectName(
             QStringLiteral("screenshotPinnedTogglePlaybackAction"));
@@ -5383,6 +5386,13 @@ void ScreenshotPinnedWindow::setLiveTextEnabled(bool enabled) {
     m_quickTextSelection = enabled;
     m_staticAutomaticTextRecognition = enabled;
     m_automaticTextRecognition = enabled;
+    if (m_recognitionContent != nullptr) {
+        m_recognitionContent->setCopyModeEnabled(enabled);
+    }
+    if (m_editController != nullptr && m_editController->toolbarWindow() != nullptr &&
+        m_editController->toolbarWindow()->palette() != nullptr) {
+        m_editController->toolbarWindow()->palette()->setCopyModeEnabled(enabled);
+    }
     if (enabled) {
         scheduleAutomaticTextRecognition();
     }
@@ -5567,6 +5577,17 @@ void ScreenshotPinnedWindow::configureEditToolbar(
     connect(toolbar, &ScreenshotToolPalette::showOriginalImageRequested, this, [this](bool show) {
         if (m_recognitionSession != nullptr) {
             m_recognitionSession->setShowOriginalImage(show);
+        }
+    });
+    toolbar->setCopyModeEnabled(m_recognitionContent != nullptr
+                                    ? m_recognitionContent->copyModeEnabled()
+                                    : liveTextEnabled());
+    connect(toolbar, &ScreenshotToolPalette::copyModeToggled, this, [this](bool enabled) {
+        if (m_recognitionContent != nullptr) {
+            m_recognitionContent->setCopyModeEnabled(enabled);
+        }
+        if (!m_ocrMode) {
+            setLiveTextEnabled(enabled);
         }
     });
     connect(toolbar, &ScreenshotToolPalette::textEditRequested, this,

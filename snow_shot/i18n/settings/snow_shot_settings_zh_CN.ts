@@ -554,6 +554,42 @@
             <translation>寻址方式</translation>
         </message>
         <message>
+            <source>Archive</source>
+            <translation>本地归档</translation>
+        </message>
+        <message>
+            <source>Archive (%1d retention)</source>
+            <translation>本地归档（保留 %1 天）</translation>
+        </message>
+        <message>
+            <source>Archive directory</source>
+            <translation>归档目录</translation>
+        </message>
+        <message>
+            <source>Auto compress image</source>
+            <translation>自动压缩图片体积</translation>
+        </message>
+        <message>
+            <source>Auto upload to image host</source>
+            <translation>自动上传至图床</translation>
+        </message>
+        <message>
+            <source>Auto-delete expired archive photos</source>
+            <translation>自动删除过期归档图片</translation>
+        </message>
+        <message>
+            <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
+            <translation>截图后自动执行压缩体积、动态时间戳水印、本地归档与过期清理、上传图床（PicGo / S3 / R2 / GitHub）并复制 Markdown 链接</translation>
+        </message>
+        <message>
+            <source>Bottom left</source>
+            <translation>左下角</translation>
+        </message>
+        <message>
+            <source>Bottom right</source>
+            <translation>右下角</translation>
+        </message>
+        <message>
             <source>Bucket</source>
             <translation>存储桶</translation>
         </message>
@@ -570,12 +606,32 @@
             <translation>选择云上传时使用的配置</translation>
         </message>
         <message>
+            <source>Clean expired photos now</source>
+            <translation>立即清理过期归档图片</translation>
+        </message>
+        <message>
+            <source>Compress (%1)</source>
+            <translation>压缩 (%1)</translation>
+        </message>
+        <message>
+            <source>Compression format</source>
+            <translation>压缩格式</translation>
+        </message>
+        <message>
             <source>Configuration name</source>
             <translation>配置名称</translation>
         </message>
         <message>
+            <source>Configure pipeline</source>
+            <translation>配置流水线</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>复制</translation>
+        </message>
+        <message>
+            <source>Copy Markdown link after upload</source>
+            <translation>上传成功后自动复制 Markdown 链接</translation>
         </message>
         <message>
             <source>Default destination</source>
@@ -590,8 +646,16 @@
             <translation>删除配置</translation>
         </message>
         <message>
+            <source>Delete photos older than (days)</source>
+            <translation>删除超过指定天数的图片</translation>
+        </message>
+        <message>
             <source>Delete this cloud upload configuration?</source>
             <translation>删除此云上传配置？</translation>
+        </message>
+        <message>
+            <source>Dynamic timestamp watermark</source>
+            <translation>动态时间戳水印</translation>
         </message>
         <message>
             <source>Edit</source>
@@ -606,8 +670,64 @@
             <translation>请输入完整的 HTTP 或 HTTPS URL，不含凭据、查询参数或片段</translation>
         </message>
         <message>
+            <source>Filename template</source>
+            <translation>文件名模板</translation>
+        </message>
+        <message>
+            <source>GitHub</source>
+            <translation>GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub CDN base URL</source>
+            <translation>GitHub CDN 加速地址</translation>
+        </message>
+        <message>
+            <source>GitHub branch</source>
+            <translation>GitHub 分支</translation>
+        </message>
+        <message>
+            <source>GitHub owner</source>
+            <translation>GitHub 用户名 / 组织</translation>
+        </message>
+        <message>
+            <source>GitHub path prefix</source>
+            <translation>GitHub 存储路径前缀</translation>
+        </message>
+        <message>
+            <source>GitHub repository</source>
+            <translation>GitHub 仓库名</translation>
+        </message>
+        <message>
+            <source>GitHub token</source>
+            <translation>GitHub 访问令牌 (Token)</translation>
+        </message>
+        <message>
+            <source>Leave blank to use Pictures/SnowShotArchive</source>
+            <translation>留空则默认保存到 Pictures/SnowShotArchive</translation>
+        </message>
+        <message>
+            <source>Link template</source>
+            <translation>链接格式模板</translation>
+        </message>
+        <message>
+            <source>Local archive</source>
+            <translation>本地归档</translation>
+        </message>
+        <message>
+            <source>Markdown link</source>
+            <translation>复制 Markdown</translation>
+        </message>
+        <message>
+            <source>Max dimension px (0 = keep)</source>
+            <translation>最大边长像素（0 = 保持原尺寸）</translation>
+        </message>
+        <message>
             <source>No cloud upload configurations added</source>
             <translation>尚未添加云上传配置</translation>
+        </message>
+        <message>
+            <source>No expired archive images found</source>
+            <translation>没有发现需要清理的过期归档图片</translation>
         </message>
         <message>
             <source>None</source>
@@ -622,8 +742,32 @@
             <translation>可选的存储桶根 URL。链接访问权限由存储桶或 CDN 策略决定</translation>
         </message>
         <message>
+            <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
+            <translation>可选，例如 https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
+        </message>
+        <message>
             <source>Path style</source>
             <translation>路径式</translation>
+        </message>
+        <message>
+            <source>PicGo</source>
+            <translation>PicGo</translation>
+        </message>
+        <message>
+            <source>PicGo API URL</source>
+            <translation>PicGo 本地接口地址</translation>
+        </message>
+        <message>
+            <source>Pipeline enabled (no stages active)</source>
+            <translation>流水线已开启（未启用任何步骤）</translation>
+        </message>
+        <message>
+            <source>Pipeline is off</source>
+            <translation>流水线已关闭</translation>
+        </message>
+        <message>
+            <source>Post-capture automation pipeline</source>
+            <translation>截后自动化流水线</translation>
         </message>
         <message>
             <source>Protocol</source>
@@ -634,8 +778,36 @@
             <translation>公共 / CDN 基础 URL</translation>
         </message>
         <message>
+            <source>Quality (1-100)</source>
+            <translation>压缩质量 (1-100)</translation>
+        </message>
+        <message>
+            <source>Removed %1 expired images (%2 KB)</source>
+            <translation>已清理 %1 张过期图片（释放 %2 KB）</translation>
+        </message>
+        <message>
+            <source>Run when copying screenshot</source>
+            <translation>复制截图时触发</translation>
+        </message>
+        <message>
+            <source>Run when pinning screenshot</source>
+            <translation>贴图时触发</translation>
+        </message>
+        <message>
+            <source>Run when saving screenshot</source>
+            <translation>保存截图时触发</translation>
+        </message>
+        <message>
             <source>S3</source>
             <translation>S3</translation>
+        </message>
+        <message>
+            <source>S3 / R2</source>
+            <translation>S3 / R2</translation>
+        </message>
+        <message>
+            <source>S3 / R2 (Default profile)</source>
+            <translation>S3 / R2（使用上方默认配置）</translation>
         </message>
         <message>
             <source>Save</source>
@@ -658,8 +830,32 @@
             <translation>签名区域</translation>
         </message>
         <message>
+            <source>Subfolder template</source>
+            <translation>子文件夹模板</translation>
+        </message>
+        <message>
+            <source>Supports {url}, {alt}, {filename}</source>
+            <translation>支持 {url}、{alt}、{filename} 占位符</translation>
+        </message>
+        <message>
+            <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
+            <translation>支持 {yyyy} {MM} {dd} {HH} {mm} {ss} 占位符</translation>
+        </message>
+        <message>
             <source>This field is required</source>
             <translation>此字段为必填项</translation>
+        </message>
+        <message>
+            <source>Tiled</source>
+            <translation>斜向平铺</translation>
+        </message>
+        <message>
+            <source>Top left</source>
+            <translation>左上角</translation>
+        </message>
+        <message>
+            <source>Top right</source>
+            <translation>右上角</translation>
         </message>
         <message>
             <source>Unable to save configurations. Check that configuration storage is writable and try again</source>
@@ -670,234 +866,38 @@
             <translation>上传配置</translation>
         </message>
         <message>
+            <source>Upload target</source>
+            <translation>图床服务</translation>
+        </message>
+        <message>
+            <source>Upload: %1</source>
+            <translation>图床：%1</translation>
+        </message>
+        <message>
             <source>Virtual hosted</source>
             <translation>虚拟主机式</translation>
         </message>
         <message>
-        <source>Archive</source>
-        <translation>本地归档</translation>
-    </message>
-    <message>
-        <source>Archive (%1d retention)</source>
-        <translation>本地归档（保留 %1 天）</translation>
-    </message>
-    <message>
-        <source>Archive directory</source>
-        <translation>归档目录</translation>
-    </message>
-    <message>
-        <source>Auto compress image</source>
-        <translation>自动压缩图片体积</translation>
-    </message>
-    <message>
-        <source>Auto upload to image host</source>
-        <translation>自动上传至图床</translation>
-    </message>
-    <message>
-        <source>Auto-delete expired archive photos</source>
-        <translation>自动删除过期归档图片</translation>
-    </message>
-    <message>
-        <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
-        <translation>截图后自动执行压缩体积、动态时间戳水印、本地归档与过期清理、上传图床（PicGo / S3 / R2 / GitHub）并复制 Markdown 链接</translation>
-    </message>
-    <message>
-        <source>Bottom left</source>
-        <translation>左下角</translation>
-    </message>
-    <message>
-        <source>Bottom right</source>
-        <translation>右下角</translation>
-    </message>
-    <message>
-        <source>Clean expired photos now</source>
-        <translation>立即清理过期归档图片</translation>
-    </message>
-    <message>
-        <source>Compress (%1)</source>
-        <translation>压缩 (%1)</translation>
-    </message>
-    <message>
-        <source>Compression format</source>
-        <translation>压缩格式</translation>
-    </message>
-    <message>
-        <source>Configure pipeline</source>
-        <translation>配置流水线</translation>
-    </message>
-    <message>
-        <source>Copy Markdown link after upload</source>
-        <translation>上传成功后自动复制 Markdown 链接</translation>
-    </message>
-    <message>
-        <source>Delete photos older than (days)</source>
-        <translation>删除超过指定天数的图片</translation>
-    </message>
-    <message>
-        <source>Dynamic timestamp watermark</source>
-        <translation>动态时间戳水印</translation>
-    </message>
-    <message>
-        <source>Filename template</source>
-        <translation>文件名模板</translation>
-    </message>
-    <message>
-        <source>GitHub</source>
-        <translation>GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub CDN base URL</source>
-        <translation>GitHub CDN 加速地址</translation>
-    </message>
-    <message>
-        <source>GitHub branch</source>
-        <translation>GitHub 分支</translation>
-    </message>
-    <message>
-        <source>GitHub owner</source>
-        <translation>GitHub 用户名 / 组织</translation>
-    </message>
-    <message>
-        <source>GitHub path prefix</source>
-        <translation>GitHub 存储路径前缀</translation>
-    </message>
-    <message>
-        <source>GitHub repository</source>
-        <translation>GitHub 仓库名</translation>
-    </message>
-    <message>
-        <source>GitHub token</source>
-        <translation>GitHub 访问令牌 (Token)</translation>
-    </message>
-    <message>
-        <source>Leave blank to use Pictures/SnowShotArchive</source>
-        <translation>留空则默认保存到 Pictures/SnowShotArchive</translation>
-    </message>
-    <message>
-        <source>Link template</source>
-        <translation>链接格式模板</translation>
-    </message>
-    <message>
-        <source>Local archive</source>
-        <translation>本地归档</translation>
-    </message>
-    <message>
-        <source>Markdown link</source>
-        <translation>复制 Markdown</translation>
-    </message>
-    <message>
-        <source>Max dimension px (0 = keep)</source>
-        <translation>最大边长像素（0 = 保持原尺寸）</translation>
-    </message>
-    <message>
-        <source>No expired archive images found</source>
-        <translation>没有发现需要清理的过期归档图片</translation>
-    </message>
-    <message>
-        <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
-        <translation>可选，例如 https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
-    </message>
-    <message>
-        <source>PicGo</source>
-        <translation>PicGo</translation>
-    </message>
-    <message>
-        <source>PicGo API URL</source>
-        <translation>PicGo 本地接口地址</translation>
-    </message>
-    <message>
-        <source>Pipeline enabled (no stages active)</source>
-        <translation>流水线已开启（未启用任何步骤）</translation>
-    </message>
-    <message>
-        <source>Pipeline is off</source>
-        <translation>流水线已关闭</translation>
-    </message>
-    <message>
-        <source>Post-capture automation pipeline</source>
-        <translation>截后自动化流水线</translation>
-    </message>
-    <message>
-        <source>Quality (1-100)</source>
-        <translation>压缩质量 (1-100)</translation>
-    </message>
-    <message>
-        <source>Removed %1 expired images (%2 KB)</source>
-        <translation>已清理 %1 张过期图片（释放 %2 KB）</translation>
-    </message>
-    <message>
-        <source>Run when copying screenshot</source>
-        <translation>复制截图时触发</translation>
-    </message>
-    <message>
-        <source>Run when pinning screenshot</source>
-        <translation>贴图时触发</translation>
-    </message>
-    <message>
-        <source>Run when saving screenshot</source>
-        <translation>保存截图时触发</translation>
-    </message>
-    <message>
-        <source>S3 / R2</source>
-        <translation>S3 / R2</translation>
-    </message>
-    <message>
-        <source>S3 / R2 (Default profile)</source>
-        <translation>S3 / R2（使用上方默认配置）</translation>
-    </message>
-    <message>
-        <source>Subfolder template</source>
-        <translation>子文件夹模板</translation>
-    </message>
-    <message>
-        <source>Supports {url}, {alt}, {filename}</source>
-        <translation>支持 {url}、{alt}、{filename} 占位符</translation>
-    </message>
-    <message>
-        <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
-        <translation>支持 {yyyy} {MM} {dd} {HH} {mm} {ss} 占位符</translation>
-    </message>
-    <message>
-        <source>Tiled</source>
-        <translation>斜向平铺</translation>
-    </message>
-    <message>
-        <source>Top left</source>
-        <translation>左上角</translation>
-    </message>
-    <message>
-        <source>Top right</source>
-        <translation>右上角</translation>
-    </message>
-    <message>
-        <source>Upload target</source>
-        <translation>图床服务</translation>
-    </message>
-    <message>
-        <source>Upload: %1</source>
-        <translation>图床：%1</translation>
-    </message>
-    <message>
-        <source>Watermark</source>
-        <translation>时间戳水印</translation>
-    </message>
-    <message>
-        <source>Watermark font size (px)</source>
-        <translation>水印字号 (px)</translation>
-    </message>
-    <message>
-        <source>Watermark opacity (%)</source>
-        <translation>水印不透明度 (%)</translation>
-    </message>
-    <message>
-        <source>Watermark position</source>
-        <translation>水印位置</translation>
-    </message>
-    <message>
-        <source>Watermark template</source>
-        <translation>水印内容模板</translation>
-    </message>
-</context>
+            <source>Watermark</source>
+            <translation>时间戳水印</translation>
+        </message>
+        <message>
+            <source>Watermark font size (px)</source>
+            <translation>水印字号 (px)</translation>
+        </message>
+        <message>
+            <source>Watermark opacity (%)</source>
+            <translation>水印不透明度 (%)</translation>
+        </message>
+        <message>
+            <source>Watermark position</source>
+            <translation>水印位置</translation>
+        </message>
+        <message>
+            <source>Watermark template</source>
+            <translation>水印内容模板</translation>
+        </message>
+    </context>
     <context>
         <name>CustomAiModelsSettingsWidget</name>
         <message>
@@ -5850,6 +5850,10 @@
         <message>
             <source>Start/pause/resume recording</source>
             <translation>开始/暂停/继续屏幕录制</translation>
+        </message>
+        <message>
+            <source>Startup &amp; system</source>
+            <translation>启动与系统</translation>
         </message>
         <message>
             <source>Startup &amp; updates</source>

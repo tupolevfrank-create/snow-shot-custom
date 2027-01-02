@@ -41,7 +41,6 @@
 
 using namespace adqt::widgets;
 using snow_shot::app::AccountSessionService;
-using snow_shot::presentation::localizedWebsiteUrl;
 namespace styles = snow_shot::presentation::styles;
 
 namespace {
@@ -315,11 +314,7 @@ AccountPageWidget::AccountPageWidget(AccountSessionService* service, QWidget* pa
         auto* button = new AdButton(parent);
         button->setObjectName(objectName);
         button->setButtonStyle(AdButton::ButtonStyle::Link);
-        button->setIconRef(adqt::icons::antd::outlined::Export());
-        button->setIconPosition(AdButton::IconPosition::Trailing);
-        connect(button, &AdButton::clicked, button, [] {
-            QDesktopServices::openUrl(localizedWebsiteUrl(QUrl(QStringLiteral("/pricing.html"))));
-        });
+        button->hide();
         return button;
     };
     m_authActions = new QBoxLayout(QBoxLayout::LeftToRight);
@@ -674,16 +669,8 @@ void AccountPageWidget::retranslateUi() {
     const QString agreement = tr("User agreement");
     const QString privacy = tr("Privacy policy");
     const QString consent = tr("I have read and agree to the %1 and %2");
-    const auto link = [](const QUrl& url, const QString& title) {
-        return QStringLiteral("<a href=\"%1\">%2</a>")
-            .arg(url.toString(QUrl::FullyEncoded).toHtmlEscaped(), title.toHtmlEscaped());
-    };
     m_agreement->setAccessibleName(consent.arg(agreement, privacy));
-    m_agreementText->setText(consent.toHtmlEscaped().arg(
-        link(localizedWebsiteUrl(QUrl(snow_shot::app::distribution::userAgreementUrl())),
-             agreement),
-        link(localizedWebsiteUrl(QUrl(snow_shot::app::distribution::privacyPolicyUrl())),
-             privacy)));
+    m_agreementText->setText(consent.arg(agreement, privacy).toHtmlEscaped());
     m_submit->setText(m_registration ? tr("Register and continue") : tr("Sign in"));
     m_switch->setText(m_registration ? tr("Already have an account? Sign in")
                                      : tr("Create an account"));
@@ -745,7 +732,8 @@ void AccountPageWidget::updateState() {
     m_submit->setEnabled(m_service && !busy && (!m_registration || m_agreement->isChecked()));
     m_submit->setBusy(busy);
     m_switch->setEnabled(!busy && (!m_service || !m_service->purchase().pending()));
-    m_authBenefits->setVisible(!m_registration);
+    m_authBenefits->setVisible(false);
+    m_profileBenefits->setVisible(false);
     m_username->setEnabled(!busy);
     m_password->setEnabled(!busy);
     m_confirmation->setEnabled(!busy);

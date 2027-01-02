@@ -80,6 +80,10 @@
             <translation>当前版本：%1</translation>
         </message>
         <message>
+            <source>Custom Offline Edition · Local Build</source>
+            <translation>离线定制版 · 本地构建</translation>
+        </message>
+        <message>
             <source>Details</source>
             <translation>详情</translation>
         </message>
@@ -122,6 +126,10 @@
         <message>
             <source>GitHub</source>
             <translation>GitHub</translation>
+        </message>
+        <message>
+            <source>Local customized offline screenshot utility</source>
+            <translation>本地离线定制截图工具</translation>
         </message>
         <message>
             <source>Microsoft Store</source>
@@ -931,12 +939,24 @@
             <translation>请先完成截图、屏幕录制或导出，再进行更新</translation>
         </message>
         <message>
+            <source>Open main window</source>
+            <translation>打开主窗口</translation>
+        </message>
+        <message>
+            <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>
+            <translation>已在后台就绪，按下截图快捷键或点击托盘图标即可开始截图。</translation>
+        </message>
+        <message>
             <source>Restart failed</source>
             <translation>重启失败</translation>
         </message>
         <message>
             <source>Snow Shot %1 is available. Open About for update options</source>
             <translation>Snow Shot %1 已推出。打开“关于”查看更新选项</translation>
+        </message>
+        <message>
+            <source>Snow Shot is running</source>
+            <translation>Snow Shot 已启动运行</translation>
         </message>
         <message>
             <source>The selected file path is invalid</source>
@@ -946,19 +966,7 @@
             <source>Your settings could not be saved. Please retry before updating</source>
             <translation>无法保存设置。请重试保存后再更新</translation>
         </message>
-        <message>
-        <source>Open main window</source>
-        <translation>打开主窗口</translation>
-    </message>
-    <message>
-        <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>
-        <translation>已在后台就绪，按下截图快捷键或点击托盘图标即可开始截图。</translation>
-    </message>
-    <message>
-        <source>Snow Shot is running</source>
-        <translation>Snow Shot 已启动运行</translation>
-    </message>
-</context>
+    </context>
     <context>
         <name>snow_shot::presentation::RadialMenuPopup</name>
         <message>

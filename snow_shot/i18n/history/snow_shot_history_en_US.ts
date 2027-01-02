@@ -2499,6 +2499,10 @@ Files:
             <translation>Show border</translation>
         </message>
         <message>
+            <source>Show editing toolbar</source>
+            <translation>Show editing toolbar</translation>
+        </message>
+        <message>
             <source>Show main interface</source>
             <translation>Show main interface</translation>
         </message>

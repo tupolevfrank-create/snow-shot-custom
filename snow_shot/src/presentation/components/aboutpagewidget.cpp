@@ -46,7 +46,6 @@ using adqt::widgets::AdButton;
 using adqt::widgets::AdDivider;
 using adqt::widgets::AdProgress;
 using adqt::widgets::AdSpin;
-using snow_shot::presentation::localizedWebsiteUrl;
 
 // Link palettes are derived from an opaque seed, while the text tokens use alpha.
 QColor linkColor(const QColor& text, const QColor& surface) {
@@ -124,25 +123,6 @@ AdButton* aboutButton(QWidget* parent, const QString& name, AdButton::ButtonStyl
     button->setSizeClass(AdButton::SizeClass::Small);
     button->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
     return button;
-}
-
-void setLink(AdButton* button, const QString& title, const QUrl& url,
-             const QString& description = {}) {
-    button->setText(title);
-    button->setAccessibleName(title);
-    button->setAccessibleDescription(description);
-    button->setToolTip(description.isEmpty() ? url.toDisplayString()
-                                             : description + u'\n' + url.toDisplayString());
-}
-
-QUrl aboutProjectUrl(const QString& suffix = {}) {
-    QUrl url(QStringLiteral(SNOW_SHOT_PROJECT_URL));
-    QString path = url.path();
-    while (path.endsWith(QLatin1Char('/'))) {
-        path.chop(1);
-    }
-    url.setPath(path + suffix);
-    return url;
 }
 } // namespace
 
@@ -245,15 +225,18 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
     m_ui->versionLayout->addWidget(m_ui->previewBadge, 0, Qt::AlignCenter);
     m_ui->versionDivider = new AdDivider(content);
     m_ui->versionDivider->setOrientation(AdDivider::Orientation::Vertical);
+    m_ui->versionDivider->hide();
     m_ui->versionLayout->addWidget(m_ui->versionDivider, 0, Qt::AlignCenter);
     m_ui->releaseNotes =
         aboutButton(content, QStringLiteral("aboutReleaseNotes"), AdButton::ButtonStyle::Link);
     m_ui->releaseNotes->setContentPaddingEnabled(false);
+    m_ui->releaseNotes->hide();
     m_ui->versionLayout->addWidget(m_ui->releaseNotes, 0, Qt::AlignCenter);
     layout->addLayout(m_ui->versionLayout);
 
-    m_ui->updates =
-        updates != nullptr ? updates : qApp->findChild<snow_shot::update::UpdateService*>();
+    // Updater UI is disabled in this custom offline build.
+    Q_UNUSED(updates);
+    m_ui->updates = nullptr;
     if (m_ui->updates != nullptr) {
         m_ui->versionPanel = new QFrame(content);
         m_ui->versionPanel->setObjectName(QStringLiteral("aboutVersionPanel"));
@@ -367,6 +350,9 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
                        resource(QStringLiteral("aboutSourceCode"), outlined::Github()),
                        resource(QStringLiteral("aboutFeedback"), outlined::Comment()),
                        resource(QStringLiteral("aboutQqGroup4"), outlined::Qq())};
+    for (auto* button : m_ui->resources) {
+        button->hide();
+    }
     layout->addLayout(m_ui->resourceLayout);
     m_ui->linkError = aboutLabel(QStringLiteral("aboutLinkError"), content);
     m_ui->linkError->setAlignment(Qt::AlignCenter);
@@ -385,6 +371,7 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
     for (auto* button : {m_ui->userAgreement, m_ui->privacyPolicy}) {
         button->setContentPaddingEnabled(false);
         button->installEventFilter(this);
+        button->hide();
         m_ui->policyLayout->addWidget(button, 0, Qt::AlignCenter);
     }
     layout->addLayout(m_ui->policyLayout);
@@ -404,25 +391,6 @@ AboutPageWidget::AboutPageWidget(QWidget* parent, UrlOpener urlOpener,
         }
     });
     connect(m_ui->copyFeedbackTimer, &QTimer::timeout, this, &AboutPageWidget::refreshCopyButton);
-    connect(m_ui->releaseNotes, &AdButton::clicked, this, [this] {
-        openProjectLink(localizedWebsiteUrl(QUrl(QStringLiteral("/changelog.html"))));
-    });
-    connect(m_ui->resources[0], &QAbstractButton::clicked, this,
-            [this] { openProjectLink(localizedWebsiteUrl()); });
-    connect(m_ui->resources[1], &QAbstractButton::clicked, this,
-            [this]() { openProjectLink(aboutProjectUrl()); });
-    connect(m_ui->resources[2], &QAbstractButton::clicked, this,
-            [this]() { openProjectLink(aboutProjectUrl(QStringLiteral("/issues"))); });
-    connect(m_ui->resources[3], &QAbstractButton::clicked, this,
-            [this]() { openProjectLink(QUrl(QStringLiteral(SNOW_SHOT_QQ_GROUP_4_URL))); });
-    connect(m_ui->privacyPolicy, &AdButton::clicked, this, [this] {
-        openProjectLink(
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::privacyPolicyUrl())));
-    });
-    connect(m_ui->userAgreement, &AdButton::clicked, this, [this] {
-        openProjectLink(
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::userAgreementUrl())));
-    });
     connect(&themeManager, &styles::ThemeManager::themeChanged, this, &AboutPageWidget::applyTheme);
     connect(&adqt::theme::ThemeManager::instance(), &adqt::theme::ThemeManager::themeChanged, this,
             [this] { updateSkinBackgrounds(); });
@@ -554,22 +522,8 @@ void AboutPageWidget::retranslateUi() {
     m_ui->previewBadge->setVisible(prerelease.match(m_version).hasMatch());
     m_ui->copyButton->setEnabled(hasVersion);
     refreshCopyButton();
-    setLink(m_ui->releaseNotes, tr("Changelog"),
-            localizedWebsiteUrl(QUrl(QStringLiteral("/changelog.html"))));
-    setLink(m_ui->resources[0], tr("Official website"), localizedWebsiteUrl());
-    setLink(m_ui->resources[1], tr("GitHub"), aboutProjectUrl());
-    setLink(m_ui->resources[2], tr("Feedback"), aboutProjectUrl(QStringLiteral("/issues")));
-    setLink(m_ui->resources[3], tr("QQ group 4"), QUrl(QStringLiteral(SNOW_SHOT_QQ_GROUP_4_URL)),
-            tr("Discussion and support · group no. %1").arg(QStringLiteral("1131891935")));
-    setLink(m_ui->privacyPolicy, tr("Privacy policy"),
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::privacyPolicyUrl())));
-    setLink(m_ui->userAgreement, tr("User agreement"),
-            localizedWebsiteUrl(QUrl(snow_shot::app::distribution::userAgreementUrl())));
-    m_ui->license->setText(tr("%1 · %2").arg(
-        tr("Copyright © %1 %2").arg(QStringLiteral("2025–2026"), QStringLiteral("mg-chao")),
-        tr("GNU General Public License v3.0 or later")));
-    m_ui->license->setToolTip(
-        tr("Free and open-source software. Distributed without any warranty"));
+    m_ui->license->setText(tr("Custom Offline Edition · Local Build"));
+    m_ui->license->setToolTip(tr("Local customized offline screenshot utility"));
     m_ui->license->setAccessibleDescription(m_ui->license->toolTip());
     refreshLinkError();
     if (m_ui->updateProgress) {
@@ -638,14 +592,13 @@ void AboutPageWidget::updateLayout() {
     const int badgeWidth = m_ui->previewBadge->isHidden()
                                ? 0
                                : fitVersionLabel(m_ui->previewBadge, width, metric.fontSizeSM);
-    const int versionWidth = numberWidth + badgeWidth + m_ui->releaseNotes->sizeHint().width() +
-                             m_ui->versionDivider->sizeHint().width() +
-                             3 * m_ui->versionLayout->spacing();
+    const int versionWidth = numberWidth + badgeWidth + m_ui->versionLayout->spacing();
     const int prefixWidth =
         m_ui->versionPrefix->sizeHint().width() + m_ui->versionNumber->spacing();
     m_ui->versionPrefix->setVisible(!m_version.trimmed().isEmpty() &&
                                     versionWidth + prefixWidth <= width);
-    m_ui->versionDivider->setVisible(versionWidth <= width);
+    m_ui->versionDivider->setVisible(false);
+    m_ui->releaseNotes->setVisible(false);
     m_ui->versionLayout->setDirection(versionWidth <= width ? QBoxLayout::LeftToRight
                                                             : QBoxLayout::TopToBottom);
     if (m_ui->updates) {

@@ -20,6 +20,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <memory>
+#include <mutex>
 #include <utility>
 #include <vector>
 
@@ -30,55 +32,90 @@ bool isCancelled(const std::atomic_bool* cancelled) {
     return cancelled != nullptr && cancelled->load(std::memory_order_acquire);
 }
 
-QImage cropFormulaMargins(const QImage& source) {
+int estimateBorderMedianLuma(const QImage& gray) {
+    const int width = gray.width();
+    const int height = gray.height();
+    std::vector<int> samples;
+    samples.reserve(static_cast<size_t>(2 * width + 2 * height));
+    const int stepX = std::max(1, width / 128);
+    const int stepY = std::max(1, height / 128);
+    const uchar* topRow = gray.constScanLine(0);
+    const uchar* bottomRow = gray.constScanLine(height - 1);
+    for (int x = 0; x < width; x += stepX) {
+        samples.push_back(static_cast<int>(topRow[x]));
+        samples.push_back(static_cast<int>(bottomRow[x]));
+    }
+    for (int y = 0; y < height; y += stepY) {
+        const uchar* row = gray.constScanLine(y);
+        samples.push_back(static_cast<int>(row[0]));
+        samples.push_back(static_cast<int>(row[width - 1]));
+    }
+    if (samples.empty()) {
+        return 255;
+    }
+    const auto mid = samples.begin() + static_cast<std::ptrdiff_t>(samples.size() / 2);
+    std::nth_element(samples.begin(), mid, samples.end());
+    return *mid;
+}
+
+QImage prepareFormulaImage(const QImage& source, bool trimMargins) {
     if (source.isNull() || source.width() < 4 || source.height() < 4) {
         return source;
     }
     const QImage gray = source.convertToFormat(QImage::Format_Grayscale8);
     const int width = gray.width();
     const int height = gray.height();
+    const int bgLuma = estimateBorderMedianLuma(gray);
 
-    // Estimate background brightness from the 4 corners.
-    const int cornerSum = gray.constScanLine(0)[0] + gray.constScanLine(0)[width - 1] +
-                          gray.constScanLine(height - 1)[0] +
-                          gray.constScanLine(height - 1)[width - 1];
-    const int bgLuma = cornerSum / 4;
-
-    int minX = width;
-    int minY = height;
-    int maxX = -1;
-    int maxY = -1;
-    for (int y = 0; y < height; ++y) {
-        const uchar* row = gray.constScanLine(y);
-        for (int x = 0; x < width; ++x) {
-            if (std::abs(static_cast<int>(row[x]) - bgLuma) >= 24) {
-                minX = std::min(minX, x);
-                minY = std::min(minY, y);
-                maxX = std::max(maxX, x);
-                maxY = std::max(maxY, y);
+    QImage working = source;
+    if (trimMargins) {
+        int maxDiff = 0;
+        for (int y = 0; y < height; ++y) {
+            const uchar* row = gray.constScanLine(y);
+            for (int x = 0; x < width; ++x) {
+                maxDiff = std::max(maxDiff, std::abs(static_cast<int>(row[x]) - bgLuma));
+            }
+        }
+        const int threshold = std::clamp(maxDiff / 5, 16, 28);
+        int minX = width;
+        int minY = height;
+        int maxX = -1;
+        int maxY = -1;
+        for (int y = 0; y < height; ++y) {
+            const uchar* row = gray.constScanLine(y);
+            for (int x = 0; x < width; ++x) {
+                if (std::abs(static_cast<int>(row[x]) - bgLuma) >= threshold) {
+                    minX = std::min(minX, x);
+                    minY = std::min(minY, y);
+                    maxX = std::max(maxX, x);
+                    maxY = std::max(maxY, y);
+                }
+            }
+        }
+        if (maxX >= minX && maxY >= minY) {
+            const int pad = std::clamp(std::min(width, height) / 16, 8, 24);
+            const int x0 = std::max(0, minX - pad);
+            const int y0 = std::max(0, minY - pad);
+            const int x1 = std::min(width, maxX + pad + 1);
+            const int y1 = std::min(height, maxY + pad + 1);
+            if (x1 - x0 >= 4 && y1 - y0 >= 4) {
+                working = source.copy(QRect(x0, y0, x1 - x0, y1 - y0));
             }
         }
     }
-    if (maxX < minX || maxY < minY) {
-        return source;
-    }
-    const int pad = 8;
-    const QRect cropRect(std::max(0, minX - pad), std::max(0, minY - pad),
-                         std::min(width, maxX + pad + 1) - std::max(0, minX - pad),
-                         std::min(height, maxY + pad + 1) - std::max(0, minY - pad));
-    QImage cropped = source.copy(cropRect);
-    if (bgLuma < 128) {
+
+    if (bgLuma < 140) {
         // Dark-mode screenshot: invert so vision formula encoders trained on dark-ink-on-white
         // receive canonical contrast.
-        cropped = cropped.convertToFormat(QImage::Format_RGB888);
-        cropped.invertPixels(QImage::InvertRgb);
+        working = working.convertToFormat(QImage::Format_RGB888);
+        working.invertPixels(QImage::InvertRgb);
     }
-    return cropped;
+    return working;
 }
 
 ocr::OnnxTensor preprocessFormulaImage(const QImage& source, const OfflineLatexModelConfig& config,
-                                       const QString& inputName) {
-    QImage prepared = config.trimMargins ? cropFormulaMargins(source) : source;
+                                       const QString& inputName, bool trimMargins) {
+    const QImage prepared = prepareFormulaImage(source, trimMargins);
     const QImage rgb = prepared.convertToFormat(QImage::Format_RGB888);
 
     const int targetW = std::clamp(config.inputWidth, 32, 2048);
@@ -299,49 +336,103 @@ QString composeLinearMathSequence(QVector<FormulaTokenBox> boxes) {
     return OfflineLatexTokenizer::normalizeLatex(out);
 }
 
+struct CachedOnnxLatexBundle {
+    QString key;
+    std::shared_ptr<ocr::OnnxRuntimeLibrary> runtime;
+    std::unique_ptr<ocr::OnnxSession> encoder;
+    std::unique_ptr<ocr::OnnxSession> decoder;
+    OfflineLatexTokenizer tokenizer;
+    OfflineLatexModelConfig config;
+};
+
+struct CachedOnnxLatexState {
+    std::mutex mutex;
+    std::unique_ptr<CachedOnnxLatexBundle> bundle;
+};
+
+CachedOnnxLatexState& cachedOnnxLatexState() {
+    static CachedOnnxLatexState state;
+    return state;
+}
+
+bool hasTrailingRepetitionLoop(const QVector<int64_t>& tokens) {
+    const qsizetype count = tokens.size();
+    if (count >= 16) {
+        const int64_t last = tokens.constLast();
+        bool allSame = true;
+        for (qsizetype i = count - 16; i < count; ++i) {
+            if (tokens.at(i) != last) {
+                allSame = false;
+                break;
+            }
+        }
+        if (allSame) {
+            return true;
+        }
+    }
+    for (qsizetype period = 2; period <= 6; ++period) {
+        const qsizetype required = period * 6;
+        if (count < required) {
+            continue;
+        }
+        bool repeating = true;
+        for (qsizetype i = 0; i < required - period; ++i) {
+            if (tokens.at(count - 1 - i) != tokens.at(count - 1 - i - period)) {
+                repeating = false;
+                break;
+            }
+        }
+        if (repeating) {
+            return true;
+        }
+    }
+    return false;
+}
+
+OfflineLatexModelConfig resolveEffectiveConfig(const OfflineLatexModelConfig& raw,
+                                               const OfflineLatexTokenizer& tokenizer) {
+    OfflineLatexModelConfig resolved = raw;
+    if (const auto tokEos = tokenizer.eosTokenId()) {
+        const QString cfgEosToken = tokenizer.tokenForId(resolved.eosTokenId);
+        if (cfgEosToken != QStringLiteral("</s>") && cfgEosToken != QStringLiteral("[EOS]") &&
+            cfgEosToken != QStringLiteral("<|endoftext|>")) {
+            resolved.eosTokenId = *tokEos;
+        }
+    }
+    if (const auto tokPad = tokenizer.padTokenId()) {
+        const QString cfgPadToken = tokenizer.tokenForId(resolved.padTokenId);
+        if (cfgPadToken != QStringLiteral("<pad>") && cfgPadToken != QStringLiteral("[PAD]")) {
+            resolved.padTokenId = *tokPad;
+        }
+    }
+    if (const auto tokBos = tokenizer.bosTokenId()) {
+        const QString cfgBosToken = tokenizer.tokenForId(resolved.bosTokenId);
+        // Self-heal misconfigured configs where bos_token_id points to <pad>/<unk> instead of <s>.
+        if (cfgBosToken != QStringLiteral("<s>") && cfgBosToken != QStringLiteral("[BOS]") &&
+            cfgBosToken != QStringLiteral("[CLS]")) {
+            resolved.bosTokenId = *tokBos;
+        }
+    }
+    return resolved;
+}
+
 OfflineLatexRecognitionResult
-runOnnxEncoderDecoderLatex(const QImage& image, const OfflineLatexModelPaths& models,
-                           const std::atomic_bool* cancelled) {
-    if (isCancelled(cancelled)) {
-        return {{}, QStringLiteral("onnx_encoder_decoder"), false, QStringLiteral("Cancelled")};
-    }
+runSingleOnnxLatexPass(const QImage& image, CachedOnnxLatexBundle& bundle, bool trimMargins,
+                       const std::atomic_bool* cancelled) {
     QString error;
-    const OfflineLatexTokenizer tokenizer =
-        OfflineLatexTokenizer::fromJsonFile(models.tokenizerPath, &error);
-    if (!tokenizer.isValid()) {
-        return {{}, QStringLiteral("onnx_encoder_decoder"), false,
-                error.isEmpty() ? QStringLiteral("Offline LaTeX tokenizer is invalid") : error};
-    }
-    const OfflineLatexModelConfig config = loadOfflineLatexModelConfig(models.configPath);
-
-    auto runtime = ocr::OnnxRuntimeLibrary::load(models.onnxRuntimePath, &error);
-    if (!runtime) {
-        return {{}, QStringLiteral("onnx_encoder_decoder"), false, error};
-    }
-    auto encoder = runtime->createSession(models.encoderModelPath, 4, &error);
-    if (!encoder || !encoder->isValid() || encoder->inputNames().isEmpty()) {
-        return {{}, QStringLiteral("onnx_encoder_decoder"), false, error};
-    }
-    auto decoder = runtime->createSession(models.decoderModelPath, 4, &error);
-    if (!decoder || !decoder->isValid() || decoder->inputNames().size() < 2) {
-        return {{}, QStringLiteral("onnx_encoder_decoder"), false, error};
-    }
-    if (isCancelled(cancelled)) {
-        return {{}, QStringLiteral("onnx_encoder_decoder"), false, QStringLiteral("Cancelled")};
-    }
-
+    const OfflineLatexModelConfig config = resolveEffectiveConfig(bundle.config, bundle.tokenizer);
     const ocr::OnnxTensor pixelValues =
-        preprocessFormulaImage(image, config, encoder->inputNames().front());
+        preprocessFormulaImage(image, config, bundle.encoder->inputNames().front(), trimMargins);
     QVector<ocr::OnnxTensor> encoderOutputs;
-    if (!encoder->run({pixelValues}, {encoder->outputNames().front()}, &encoderOutputs, &error) ||
+    if (!bundle.encoder->run({pixelValues}, {bundle.encoder->outputNames().front()},
+                             &encoderOutputs, &error) ||
         encoderOutputs.isEmpty()) {
         return {{}, QStringLiteral("onnx_encoder_decoder"), false,
                 error.isEmpty() ? QStringLiteral("Offline LaTeX encoder failed") : error};
     }
 
     ocr::OnnxTensor hiddenStates = std::move(encoderOutputs.front());
-    // Locate decoder input names for token IDs and encoder hidden states.
-    const QStringList decInputs = decoder->inputNames();
+    const QStringList decInputs = bundle.decoder->inputNames();
     QString idsName = decInputs.at(0);
     QString hiddenName = decInputs.at(1);
     QString maskName;
@@ -363,7 +454,7 @@ runOnnxEncoderDecoderLatex(const QImage& image, const OfflineLatexModelPaths& mo
     generated.reserve(config.maxLength);
     generated.push_back(config.bosTokenId);
 
-    const QString logitsOutput = decoder->outputNames().front();
+    const QString logitsOutput = bundle.decoder->outputNames().front();
     for (int step = 0; step < config.maxLength; ++step) {
         if (isCancelled(cancelled)) {
             return {{}, QStringLiteral("onnx_encoder_decoder"), false, QStringLiteral("Cancelled")};
@@ -387,7 +478,7 @@ runOnnxEncoderDecoderLatex(const QImage& image, const OfflineLatexModelPaths& mo
         }
 
         QVector<ocr::OnnxTensor> stepOutputs;
-        if (!decoder->run(stepInputs, {logitsOutput}, &stepOutputs, &error) ||
+        if (!bundle.decoder->run(stepInputs, {logitsOutput}, &stepOutputs, &error) ||
             stepOutputs.isEmpty()) {
             return {{}, QStringLiteral("onnx_encoder_decoder"), false,
                     error.isEmpty() ? QStringLiteral("Offline LaTeX decoder failed") : error};
@@ -405,29 +496,90 @@ runOnnxEncoderDecoderLatex(const QImage& image, const OfflineLatexModelPaths& mo
             return {{}, QStringLiteral("onnx_encoder_decoder"), false,
                     QStringLiteral("Offline LaTeX logits vocabulary dimension is invalid")};
         }
-        // Take logits for the final decoded position.
         const size_t offset = logits.floatData.size() - static_cast<size_t>(vocabSize);
         const float* lastLogits = logits.floatData.data() + offset;
-        int64_t bestToken = 0;
-        float bestScore = lastLogits[0];
-        for (int64_t v = 1; v < vocabSize; ++v) {
+        int64_t bestToken = -1;
+        float bestScore = -std::numeric_limits<float>::infinity();
+        for (int64_t v = 0; v < vocabSize; ++v) {
+            if (step == 0 && (v == config.eosTokenId || v == config.padTokenId ||
+                              v == config.bosTokenId)) {
+                continue;
+            }
             if (lastLogits[v] > bestScore) {
                 bestScore = lastLogits[v];
                 bestToken = v;
             }
         }
-        if (bestToken == config.eosTokenId) {
+        if (bestToken < 0 || bestToken == config.eosTokenId) {
             break;
         }
         generated.push_back(bestToken);
+        if (hasTrailingRepetitionLoop(generated)) {
+            break;
+        }
     }
 
-    const QString decoded = tokenizer.decode(generated);
+    const QString decoded = bundle.tokenizer.decode(generated);
     if (decoded.isEmpty()) {
         return {{}, QStringLiteral("onnx_encoder_decoder"), false,
                 QStringLiteral("Offline LaTeX model produced an empty formula")};
     }
     return {decoded, QStringLiteral("onnx_encoder_decoder"), false, {}};
+}
+
+OfflineLatexRecognitionResult
+runOnnxEncoderDecoderLatex(const QImage& image, const OfflineLatexModelPaths& models,
+                           const std::atomic_bool* cancelled) {
+    if (isCancelled(cancelled)) {
+        return {{}, QStringLiteral("onnx_encoder_decoder"), false, QStringLiteral("Cancelled")};
+    }
+    auto& cache = cachedOnnxLatexState();
+    std::lock_guard<std::mutex> lock(cache.mutex);
+    if (isCancelled(cancelled)) {
+        return {{}, QStringLiteral("onnx_encoder_decoder"), false, QStringLiteral("Cancelled")};
+    }
+
+    const QString cacheKey = models.onnxRuntimePath + QLatin1Char('|') + models.encoderModelPath +
+                             QLatin1Char('|') + models.decoderModelPath + QLatin1Char('|') +
+                             models.tokenizerPath + QLatin1Char('|') + models.configPath;
+    if (!cache.bundle || cache.bundle->key != cacheKey) {
+        QString error;
+        OfflineLatexTokenizer tokenizer =
+            OfflineLatexTokenizer::fromJsonFile(models.tokenizerPath, &error);
+        if (!tokenizer.isValid()) {
+            return {{}, QStringLiteral("onnx_encoder_decoder"), false,
+                    error.isEmpty() ? QStringLiteral("Offline LaTeX tokenizer is invalid") : error};
+        }
+        auto runtime = ocr::OnnxRuntimeLibrary::load(models.onnxRuntimePath, &error);
+        if (!runtime) {
+            return {{}, QStringLiteral("onnx_encoder_decoder"), false, error};
+        }
+        auto encoder = runtime->createSession(models.encoderModelPath, 4, &error);
+        if (!encoder || !encoder->isValid() || encoder->inputNames().isEmpty()) {
+            return {{}, QStringLiteral("onnx_encoder_decoder"), false, error};
+        }
+        auto decoder = runtime->createSession(models.decoderModelPath, 4, &error);
+        if (!decoder || !decoder->isValid() || decoder->inputNames().size() < 2) {
+            return {{}, QStringLiteral("onnx_encoder_decoder"), false, error};
+        }
+        auto bundle = std::make_unique<CachedOnnxLatexBundle>();
+        bundle->key = cacheKey;
+        bundle->runtime = std::move(runtime);
+        bundle->encoder = std::move(encoder);
+        bundle->decoder = std::move(decoder);
+        bundle->tokenizer = std::move(tokenizer);
+        bundle->config = loadOfflineLatexModelConfig(models.configPath);
+        cache.bundle = std::move(bundle);
+    }
+
+    auto firstPass =
+        runSingleOnnxLatexPass(image, *cache.bundle, cache.bundle->config.trimMargins, cancelled);
+    if (firstPass.succeeded() || isCancelled(cancelled) || !cache.bundle->config.trimMargins) {
+        return firstPass;
+    }
+    // Retry once without margin trimming in case thin glyphs or borders were over-cropped.
+    auto secondPass = runSingleOnnxLatexPass(image, *cache.bundle, false, cancelled);
+    return secondPass.succeeded() ? secondPass : firstPass;
 }
 
 } // namespace
@@ -455,6 +607,17 @@ OfflineLatexTokenizer OfflineLatexTokenizer::fromJsonBytes(const QByteArray& byt
     }
 
     OfflineLatexTokenizer tokenizer;
+    const auto recordSpecialRole = [&tokenizer](int64_t id, const QString& content) {
+        if (content == QStringLiteral("<s>") || content == QStringLiteral("[BOS]")) {
+            tokenizer.m_bosTokenId = id;
+        } else if (content == QStringLiteral("</s>") || content == QStringLiteral("[EOS]") ||
+                   content == QStringLiteral("<|endoftext|>")) {
+            tokenizer.m_eosTokenId = id;
+        } else if (content == QStringLiteral("<pad>") || content == QStringLiteral("[PAD]")) {
+            tokenizer.m_padTokenId = id;
+        }
+    };
+
     const QJsonObject root = document.object();
     const QJsonObject model = root.value(QStringLiteral("model")).toObject();
     const QJsonValue vocabValue = model.value(QStringLiteral("vocab"));
@@ -462,18 +625,24 @@ OfflineLatexTokenizer OfflineLatexTokenizer::fromJsonBytes(const QByteArray& byt
         const QJsonObject vocabObj = vocabValue.toObject();
         for (auto it = vocabObj.cbegin(); it != vocabObj.cend(); ++it) {
             if (it.value().isDouble()) {
-                tokenizer.m_idToToken.insert(it.value().toInteger(), it.key());
+                const int64_t id = it.value().toInteger();
+                tokenizer.m_idToToken.insert(id, it.key());
+                recordSpecialRole(id, it.key());
             }
         }
     } else if (vocabValue.isArray()) {
         const QJsonArray vocabArr = vocabValue.toArray();
         for (qsizetype i = 0; i < vocabArr.size(); ++i) {
             const QJsonValue entry = vocabArr.at(i);
+            const int64_t id = static_cast<int64_t>(i);
             if (entry.isArray() && !entry.toArray().isEmpty()) {
-                tokenizer.m_idToToken.insert(static_cast<int64_t>(i),
-                                             entry.toArray().at(0).toString());
+                const QString token = entry.toArray().at(0).toString();
+                tokenizer.m_idToToken.insert(id, token);
+                recordSpecialRole(id, token);
             } else if (entry.isString()) {
-                tokenizer.m_idToToken.insert(static_cast<int64_t>(i), entry.toString());
+                const QString token = entry.toString();
+                tokenizer.m_idToToken.insert(id, token);
+                recordSpecialRole(id, token);
             }
         }
     }
@@ -490,6 +659,7 @@ OfflineLatexTokenizer OfflineLatexTokenizer::fromJsonBytes(const QByteArray& byt
         const int64_t id = obj.value(QStringLiteral("id")).toInteger();
         const QString content = obj.value(QStringLiteral("content")).toString();
         tokenizer.m_idToToken.insert(id, content);
+        recordSpecialRole(id, content);
         if (obj.value(QStringLiteral("special")).toBool(false)) {
             tokenizer.m_specialTokenIds.insert(id);
         }

@@ -554,6 +554,42 @@
             <translation>Стиль адресации</translation>
         </message>
         <message>
+            <source>Archive</source>
+            <translation>Архив</translation>
+        </message>
+        <message>
+            <source>Archive (%1d retention)</source>
+            <translation>Архив (%1 дн.)</translation>
+        </message>
+        <message>
+            <source>Archive directory</source>
+            <translation>Папка архива</translation>
+        </message>
+        <message>
+            <source>Auto compress image</source>
+            <translation>Автоматическое сжатие изображения</translation>
+        </message>
+        <message>
+            <source>Auto upload to image host</source>
+            <translation>Автозагрузка на фотохостинг</translation>
+        </message>
+        <message>
+            <source>Auto-delete expired archive photos</source>
+            <translation>Автоудаление устаревших снимков</translation>
+        </message>
+        <message>
+            <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
+            <translation>Автоматическое сжатие, водяной знак со временем, локальный архив с очисткой, загрузка в PicGo / S3 / R2 / GitHub и копирование ссылки Markdown</translation>
+        </message>
+        <message>
+            <source>Bottom left</source>
+            <translation>Снизу слева</translation>
+        </message>
+        <message>
+            <source>Bottom right</source>
+            <translation>Снизу справа</translation>
+        </message>
+        <message>
             <source>Bucket</source>
             <translation>Бакет</translation>
         </message>
@@ -570,12 +606,32 @@
             <translation>Выберите конфигурацию для облачной загрузки</translation>
         </message>
         <message>
+            <source>Clean expired photos now</source>
+            <translation>Очистить устаревшие снимки сейчас</translation>
+        </message>
+        <message>
+            <source>Compress (%1)</source>
+            <translation>Сжатие (%1)</translation>
+        </message>
+        <message>
+            <source>Compression format</source>
+            <translation>Формат сжатия</translation>
+        </message>
+        <message>
             <source>Configuration name</source>
             <translation>Название конфигурации</translation>
         </message>
         <message>
+            <source>Configure pipeline</source>
+            <translation>Настроить конвейер</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>Копировать</translation>
+        </message>
+        <message>
+            <source>Copy Markdown link after upload</source>
+            <translation>Копировать ссылку Markdown после загрузки</translation>
         </message>
         <message>
             <source>Default destination</source>
@@ -590,8 +646,16 @@
             <translation>Удалить конфигурацию</translation>
         </message>
         <message>
+            <source>Delete photos older than (days)</source>
+            <translation>Удалять снимки старше (дней)</translation>
+        </message>
+        <message>
             <source>Delete this cloud upload configuration?</source>
             <translation>Удалить эту конфигурацию облачной загрузки?</translation>
+        </message>
+        <message>
+            <source>Dynamic timestamp watermark</source>
+            <translation>Динамический водяной знак со временем</translation>
         </message>
         <message>
             <source>Edit</source>
@@ -606,8 +670,64 @@
             <translation>Введите полный URL HTTP или HTTPS без учётных данных, параметров запроса и фрагмента</translation>
         </message>
         <message>
+            <source>Filename template</source>
+            <translation>Шаблон имени файла</translation>
+        </message>
+        <message>
+            <source>GitHub</source>
+            <translation>GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub CDN base URL</source>
+            <translation>Базовый URL CDN GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub branch</source>
+            <translation>Ветка GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub owner</source>
+            <translation>Владелец GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub path prefix</source>
+            <translation>Префикс пути GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub repository</source>
+            <translation>Репозиторий GitHub</translation>
+        </message>
+        <message>
+            <source>GitHub token</source>
+            <translation>Токен GitHub</translation>
+        </message>
+        <message>
+            <source>Leave blank to use Pictures/SnowShotArchive</source>
+            <translation>Оставьте пустым для Pictures/SnowShotArchive</translation>
+        </message>
+        <message>
+            <source>Link template</source>
+            <translation>Шаблон ссылки</translation>
+        </message>
+        <message>
+            <source>Local archive</source>
+            <translation>Локальный архив</translation>
+        </message>
+        <message>
+            <source>Markdown link</source>
+            <translation>Ссылка Markdown</translation>
+        </message>
+        <message>
+            <source>Max dimension px (0 = keep)</source>
+            <translation>Макс. размер, пикс. (0 = без изменений)</translation>
+        </message>
+        <message>
             <source>No cloud upload configurations added</source>
             <translation>Конфигурации облачной загрузки не добавлены</translation>
+        </message>
+        <message>
+            <source>No expired archive images found</source>
+            <translation>Устаревших изображений в архиве не найдено</translation>
         </message>
         <message>
             <source>None</source>
@@ -622,8 +742,32 @@
             <translation>Необязательный URL корня бакета. Доступ по ссылке определяется политикой бакета или CDN</translation>
         </message>
         <message>
+            <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
+            <translation>Необязательно, напр. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
+        </message>
+        <message>
             <source>Path style</source>
             <translation>Path-style</translation>
+        </message>
+        <message>
+            <source>PicGo</source>
+            <translation>PicGo</translation>
+        </message>
+        <message>
+            <source>PicGo API URL</source>
+            <translation>URL API PicGo</translation>
+        </message>
+        <message>
+            <source>Pipeline enabled (no stages active)</source>
+            <translation>Конвейер включён (этапы не выбраны)</translation>
+        </message>
+        <message>
+            <source>Pipeline is off</source>
+            <translation>Конвейер отключён</translation>
+        </message>
+        <message>
+            <source>Post-capture automation pipeline</source>
+            <translation>Конвейер автоматизации после захвата</translation>
         </message>
         <message>
             <source>Protocol</source>
@@ -634,8 +778,36 @@
             <translation>Базовый URL для публичного доступа или CDN</translation>
         </message>
         <message>
+            <source>Quality (1-100)</source>
+            <translation>Качество (1-100)</translation>
+        </message>
+        <message>
+            <source>Removed %1 expired images (%2 KB)</source>
+            <translation>Удалено устаревших изображений: %1 (%2 КБ)</translation>
+        </message>
+        <message>
+            <source>Run when copying screenshot</source>
+            <translation>Запускать при копировании снимка</translation>
+        </message>
+        <message>
+            <source>Run when pinning screenshot</source>
+            <translation>Запускать при закреплении снимка</translation>
+        </message>
+        <message>
+            <source>Run when saving screenshot</source>
+            <translation>Запускать при сохранении снимка</translation>
+        </message>
+        <message>
             <source>S3</source>
             <translation>S3</translation>
+        </message>
+        <message>
+            <source>S3 / R2</source>
+            <translation>S3 / R2</translation>
+        </message>
+        <message>
+            <source>S3 / R2 (Default profile)</source>
+            <translation>S3 / R2 (профиль по умолчанию)</translation>
         </message>
         <message>
             <source>Save</source>
@@ -658,8 +830,32 @@
             <translation>Регион подписи</translation>
         </message>
         <message>
+            <source>Subfolder template</source>
+            <translation>Шаблон подпапки</translation>
+        </message>
+        <message>
+            <source>Supports {url}, {alt}, {filename}</source>
+            <translation>Поддерживает {url}, {alt}, {filename}</translation>
+        </message>
+        <message>
+            <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
+            <translation>Поддерживает {yyyy} {MM} {dd} {HH} {mm} {ss}</translation>
+        </message>
+        <message>
             <source>This field is required</source>
             <translation>Обязательное поле</translation>
+        </message>
+        <message>
+            <source>Tiled</source>
+            <translation>Плиткой</translation>
+        </message>
+        <message>
+            <source>Top left</source>
+            <translation>Сверху слева</translation>
+        </message>
+        <message>
+            <source>Top right</source>
+            <translation>Сверху справа</translation>
         </message>
         <message>
             <source>Unable to save configurations. Check that configuration storage is writable and try again</source>
@@ -670,234 +866,38 @@
             <translation>Конфигурации загрузки</translation>
         </message>
         <message>
+            <source>Upload target</source>
+            <translation>Сервис загрузки</translation>
+        </message>
+        <message>
+            <source>Upload: %1</source>
+            <translation>Загрузка: %1</translation>
+        </message>
+        <message>
             <source>Virtual hosted</source>
             <translation>По имени виртуального хоста</translation>
         </message>
         <message>
-        <source>Archive</source>
-        <translation>Архив</translation>
-    </message>
-    <message>
-        <source>Archive (%1d retention)</source>
-        <translation>Архив (%1 дн.)</translation>
-    </message>
-    <message>
-        <source>Archive directory</source>
-        <translation>Папка архива</translation>
-    </message>
-    <message>
-        <source>Auto compress image</source>
-        <translation>Автоматическое сжатие изображения</translation>
-    </message>
-    <message>
-        <source>Auto upload to image host</source>
-        <translation>Автозагрузка на фотохостинг</translation>
-    </message>
-    <message>
-        <source>Auto-delete expired archive photos</source>
-        <translation>Автоудаление устаревших снимков</translation>
-    </message>
-    <message>
-        <source>Automatically compress, watermark, archive, clean up expired files, upload to PicGo / S3 / R2 / GitHub, and copy Markdown links after capture</source>
-        <translation>Автоматическое сжатие, водяной знак со временем, локальный архив с очисткой, загрузка в PicGo / S3 / R2 / GitHub и копирование ссылки Markdown</translation>
-    </message>
-    <message>
-        <source>Bottom left</source>
-        <translation>Снизу слева</translation>
-    </message>
-    <message>
-        <source>Bottom right</source>
-        <translation>Снизу справа</translation>
-    </message>
-    <message>
-        <source>Clean expired photos now</source>
-        <translation>Очистить устаревшие снимки сейчас</translation>
-    </message>
-    <message>
-        <source>Compress (%1)</source>
-        <translation>Сжатие (%1)</translation>
-    </message>
-    <message>
-        <source>Compression format</source>
-        <translation>Формат сжатия</translation>
-    </message>
-    <message>
-        <source>Configure pipeline</source>
-        <translation>Настроить конвейер</translation>
-    </message>
-    <message>
-        <source>Copy Markdown link after upload</source>
-        <translation>Копировать ссылку Markdown после загрузки</translation>
-    </message>
-    <message>
-        <source>Delete photos older than (days)</source>
-        <translation>Удалять снимки старше (дней)</translation>
-    </message>
-    <message>
-        <source>Dynamic timestamp watermark</source>
-        <translation>Динамический водяной знак со временем</translation>
-    </message>
-    <message>
-        <source>Filename template</source>
-        <translation>Шаблон имени файла</translation>
-    </message>
-    <message>
-        <source>GitHub</source>
-        <translation>GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub CDN base URL</source>
-        <translation>Базовый URL CDN GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub branch</source>
-        <translation>Ветка GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub owner</source>
-        <translation>Владелец GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub path prefix</source>
-        <translation>Префикс пути GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub repository</source>
-        <translation>Репозиторий GitHub</translation>
-    </message>
-    <message>
-        <source>GitHub token</source>
-        <translation>Токен GitHub</translation>
-    </message>
-    <message>
-        <source>Leave blank to use Pictures/SnowShotArchive</source>
-        <translation>Оставьте пустым для Pictures/SnowShotArchive</translation>
-    </message>
-    <message>
-        <source>Link template</source>
-        <translation>Шаблон ссылки</translation>
-    </message>
-    <message>
-        <source>Local archive</source>
-        <translation>Локальный архив</translation>
-    </message>
-    <message>
-        <source>Markdown link</source>
-        <translation>Ссылка Markdown</translation>
-    </message>
-    <message>
-        <source>Max dimension px (0 = keep)</source>
-        <translation>Макс. размер, пикс. (0 = без изменений)</translation>
-    </message>
-    <message>
-        <source>No expired archive images found</source>
-        <translation>Устаревших изображений в архиве не найдено</translation>
-    </message>
-    <message>
-        <source>Optional, e.g. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</source>
-        <translation>Необязательно, напр. https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}</translation>
-    </message>
-    <message>
-        <source>PicGo</source>
-        <translation>PicGo</translation>
-    </message>
-    <message>
-        <source>PicGo API URL</source>
-        <translation>URL API PicGo</translation>
-    </message>
-    <message>
-        <source>Pipeline enabled (no stages active)</source>
-        <translation>Конвейер включён (этапы не выбраны)</translation>
-    </message>
-    <message>
-        <source>Pipeline is off</source>
-        <translation>Конвейер отключён</translation>
-    </message>
-    <message>
-        <source>Post-capture automation pipeline</source>
-        <translation>Конвейер автоматизации после захвата</translation>
-    </message>
-    <message>
-        <source>Quality (1-100)</source>
-        <translation>Качество (1-100)</translation>
-    </message>
-    <message>
-        <source>Removed %1 expired images (%2 KB)</source>
-        <translation>Удалено устаревших изображений: %1 (%2 КБ)</translation>
-    </message>
-    <message>
-        <source>Run when copying screenshot</source>
-        <translation>Запускать при копировании снимка</translation>
-    </message>
-    <message>
-        <source>Run when pinning screenshot</source>
-        <translation>Запускать при закреплении снимка</translation>
-    </message>
-    <message>
-        <source>Run when saving screenshot</source>
-        <translation>Запускать при сохранении снимка</translation>
-    </message>
-    <message>
-        <source>S3 / R2</source>
-        <translation>S3 / R2</translation>
-    </message>
-    <message>
-        <source>S3 / R2 (Default profile)</source>
-        <translation>S3 / R2 (профиль по умолчанию)</translation>
-    </message>
-    <message>
-        <source>Subfolder template</source>
-        <translation>Шаблон подпапки</translation>
-    </message>
-    <message>
-        <source>Supports {url}, {alt}, {filename}</source>
-        <translation>Поддерживает {url}, {alt}, {filename}</translation>
-    </message>
-    <message>
-        <source>Supports {yyyy} {MM} {dd} {HH} {mm} {ss}</source>
-        <translation>Поддерживает {yyyy} {MM} {dd} {HH} {mm} {ss}</translation>
-    </message>
-    <message>
-        <source>Tiled</source>
-        <translation>Плиткой</translation>
-    </message>
-    <message>
-        <source>Top left</source>
-        <translation>Сверху слева</translation>
-    </message>
-    <message>
-        <source>Top right</source>
-        <translation>Сверху справа</translation>
-    </message>
-    <message>
-        <source>Upload target</source>
-        <translation>Сервис загрузки</translation>
-    </message>
-    <message>
-        <source>Upload: %1</source>
-        <translation>Загрузка: %1</translation>
-    </message>
-    <message>
-        <source>Watermark</source>
-        <translation>Водяной знак</translation>
-    </message>
-    <message>
-        <source>Watermark font size (px)</source>
-        <translation>Размер шрифта водяного знака (пикс.)</translation>
-    </message>
-    <message>
-        <source>Watermark opacity (%)</source>
-        <translation>Непрозрачность водяного знака (%)</translation>
-    </message>
-    <message>
-        <source>Watermark position</source>
-        <translation>Расположение водяного знака</translation>
-    </message>
-    <message>
-        <source>Watermark template</source>
-        <translation>Шаблон водяного знака</translation>
-    </message>
-</context>
+            <source>Watermark</source>
+            <translation>Водяной знак</translation>
+        </message>
+        <message>
+            <source>Watermark font size (px)</source>
+            <translation>Размер шрифта водяного знака (пикс.)</translation>
+        </message>
+        <message>
+            <source>Watermark opacity (%)</source>
+            <translation>Непрозрачность водяного знака (%)</translation>
+        </message>
+        <message>
+            <source>Watermark position</source>
+            <translation>Расположение водяного знака</translation>
+        </message>
+        <message>
+            <source>Watermark template</source>
+            <translation>Шаблон водяного знака</translation>
+        </message>
+    </context>
     <context>
         <name>CustomAiModelsSettingsWidget</name>
         <message>
@@ -5850,6 +5850,10 @@
         <message>
             <source>Start/pause/resume recording</source>
             <translation>Начать/приостановить/продолжить запись</translation>
+        </message>
+        <message>
+            <source>Startup &amp; system</source>
+            <translation>Запуск и система</translation>
         </message>
         <message>
             <source>Startup &amp; updates</source>

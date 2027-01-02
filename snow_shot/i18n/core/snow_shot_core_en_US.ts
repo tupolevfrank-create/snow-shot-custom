@@ -80,6 +80,10 @@
             <translation>Current version: %1</translation>
         </message>
         <message>
+            <source>Custom Offline Edition · Local Build</source>
+            <translation>Custom Offline Edition · Local Build</translation>
+        </message>
+        <message>
             <source>Details</source>
             <translation>Details</translation>
         </message>
@@ -122,6 +126,10 @@
         <message>
             <source>GitHub</source>
             <translation>GitHub</translation>
+        </message>
+        <message>
+            <source>Local customized offline screenshot utility</source>
+            <translation>Local customized offline screenshot utility</translation>
         </message>
         <message>
             <source>Microsoft Store</source>
@@ -931,12 +939,24 @@
             <translation>Finish capturing, recording, or exporting before updating</translation>
         </message>
         <message>
+            <source>Open main window</source>
+            <translation>Open main window</translation>
+        </message>
+        <message>
+            <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>
+            <translation>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</translation>
+        </message>
+        <message>
             <source>Restart failed</source>
             <translation>Restart failed</translation>
         </message>
         <message>
             <source>Snow Shot %1 is available. Open About for update options</source>
             <translation>Snow Shot %1 is available. Open About for update options</translation>
+        </message>
+        <message>
+            <source>Snow Shot is running</source>
+            <translation>Snow Shot is running</translation>
         </message>
         <message>
             <source>The selected file path is invalid</source>
@@ -946,19 +966,7 @@
             <source>Your settings could not be saved. Please retry before updating</source>
             <translation>Your settings could not be saved. Please retry before updating</translation>
         </message>
-        <message>
-        <source>Open main window</source>
-        <translation>Open main window</translation>
-    </message>
-    <message>
-        <source>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</source>
-        <translation>Ready in the background. Press your screenshot shortcut or click the tray icon to capture.</translation>
-    </message>
-    <message>
-        <source>Snow Shot is running</source>
-        <translation>Snow Shot is running</translation>
-    </message>
-</context>
+    </context>
     <context>
         <name>snow_shot::presentation::RadialMenuPopup</name>
         <message>

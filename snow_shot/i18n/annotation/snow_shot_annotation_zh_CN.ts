@@ -379,6 +379,10 @@
             <translation>识别后立即复制</translation>
         </message>
         <message>
+            <source>Copy mode</source>
+            <translation>复制模式</translation>
+        </message>
+        <message>
             <source>Copy recording</source>
             <translation>复制录制内容</translation>
         </message>
@@ -1029,6 +1033,10 @@
         <message>
             <source>Offline model</source>
             <translation>离线模型</translation>
+        </message>
+        <message>
+            <source>Omnidirectional scrolling</source>
+            <translation>万向滚动（自由方向 2D 拼接）</translation>
         </message>
         <message>
             <source>Only available for multi-region selections</source>
@@ -1719,6 +1727,10 @@
             <translation>裁剪视频</translation>
         </message>
         <message>
+            <source>Turn on to select and copy recognized text or formulas; turn off to drag freely</source>
+            <translation>开启后可划选和复制识别出的文字或公式；关闭时可自由拖动选区</translation>
+        </message>
+        <message>
             <source>Undo</source>
             <translation>撤销</translation>
         </message>
@@ -1859,11 +1871,7 @@
             <source>μm</source>
             <translation>μm</translation>
         </message>
-        <message>
-        <source>Omnidirectional scrolling</source>
-        <translation>万向滚动（自由方向 2D 拼接）</translation>
-    </message>
-</context>
+    </context>
     <context>
         <name>SerialNumberToolbar</name>
         <message>
